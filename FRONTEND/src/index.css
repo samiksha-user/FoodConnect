@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Playfair:ital,opsz,wght@0,5..1200,300..900;1,5..1200,300..900&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
+
+
+@import "tailwindcss";
+
+@theme{
+  --color-primary:#ea580c ;
+  --color-secondary:#fff7ed; 
+  --color-other:#ffedd5;
+  --color-hoverBtn:	#c2410c;
+  --color-fs:#fefce8;
+}
+*{
+  font-family:Outfit;
+}
+.font-playfair{
+  font-family:Playfair !important;
+}
+

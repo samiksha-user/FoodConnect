@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="100" height="100" rx="20" fill="url(#gradient)"/>
+
+  <path
+    d="M50 82C46 78 20 60 20 38C20 25 30 18 40 18C46 18 51 21 55 27C59 21 64 18 70 18C80 18 90 25 90 38C90 60 64 78 50 82Z"
+    fill="white"
+  />
+</svg>

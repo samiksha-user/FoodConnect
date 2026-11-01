@@ -1,0 +1,133 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  donor
+  receiver
+  admin
+}
+
+enum UserStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  phone     String?
+  address   String?
+  role      Role
+  status    UserStatus @default(approved)
+  createdAt DateTime   @default(now())
+
+  donor      Donor?
+  receiver   Receiver?
+  admin      Admin?
+  complaints Complaint[]
+}
+
+model Donor {
+  id           Int     @id
+  businessName String?
+  type         String?
+  location     String?
+
+  user      User           @relation(fields: [id], references: [id], onDelete: Cascade)
+  donations FoodDonation[]
+}
+
+model Receiver {
+  id               Int     @id
+  organizationName String?
+  type             String?
+  location         String?
+
+  user     User              @relation(fields: [id], references: [id], onDelete: Cascade)
+  requests DonationRequest[]
+}
+
+model FoodItem {
+  id        Int    @id @default(autoincrement())
+  name      String
+  category  String?
+  unit      String?
+
+  donations FoodDonation[]
+}
+
+model FoodDonation {
+  id          Int       @id @default(autoincrement())
+  donorId     Int
+  itemId      Int
+  foodType    String?
+  foodName    String
+  quantity    Int?
+  pickupTime   DateTime?
+  image       String?
+  description String?
+  expiryDate  DateTime?
+  location    String?
+  status      String?
+
+  donor    Donor             @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  item     FoodItem          @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  requests DonationRequest[]
+}
+
+model DonationRequest {
+  id          Int      @id @default(autoincrement())
+  donationId  Int
+  receiverId  Int
+  requestDate DateTime @default(now())
+  quantity    Int
+  status      String?
+  message     String?
+
+  donation FoodDonation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  receiver Receiver     @relation(fields: [receiverId], references: [id], onDelete: Cascade)
+
+  statuses DonationStatus[]
+}
+
+model DonationStatus {
+  id          Int     @id @default(autoincrement())
+  requestId   Int
+  statusName  String
+  description String?
+
+  request DonationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+}
+
+model Admin {
+  id       Int    @id
+  name     String
+  email    String @unique
+  password String
+
+  user       User        @relation(fields: [id], references: [id], onDelete: Cascade)
+  complaints Complaint[]
+}
+
+model Complaint {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  adminId     Int?
+  description String
+  status      String?
+  createdAt   DateTime @default(now())
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+}
+
