@@ -10,7 +10,7 @@ const Profile = () => {
     const user = JSON.parse(localStorage.getItem('user') || 'null');
 
     const [formState, setFormState] = useState(false)
-    const [formData, setformData] = useState([])
+    const [formData, setformData] = useState({})
 
     if (!user) {
         return <p>Please sig in to view your profile</p>
@@ -76,7 +76,7 @@ const Profile = () => {
                 </div>
 
                 {/*EDit data */}
-                {!user?.role == 'admin' && formState && (
+                {user?.role !== 'admin' && formState && (
 
                     <div className='bg-white rounded-2xl px-5 py-5 mt-7  border border-gray-200'>
                         <form onSubmit={handleUpdate}>
@@ -144,7 +144,7 @@ const Profile = () => {
                     </div>
                 )}
                 {/* displaying detail */}
-                {!user?.role == 'admin' && !formState && (
+                {user?.role !== 'admin' && !formState && (
                     <div className=' mt-5 bg-white  rounded-3xl p-3 h-52 border border-gray-200'>
                         <div className='grid grid-cols-2 p-2'>
                             <div className='flex gap-2 items-center pb-2'>

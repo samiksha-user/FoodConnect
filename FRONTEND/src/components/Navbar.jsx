@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
-import { FaRegBell } from "react-icons/fa";
 import { IoMenu } from "react-icons/io5";
 import { NavLink, useNavigate } from 'react-router-dom';
 import { FaHeart } from "react-icons/fa";
 import { IoIosLogOut } from "react-icons/io";
 import { LuUser } from "react-icons/lu";
+import NotificationBell from './NotificationBell';
 
 const Navbar = () => {
     const [user, setUser] = useState(
@@ -92,10 +92,7 @@ const Navbar = () => {
                         </div>
                     </div>
                     <div className='flex items-center gap-5'>
-                        <div className='relative'>
-                            <FaRegBell size={22} className='text-gray-500 hover:text-primary  hover:scale-105 transition-all' />
-                             <span className='absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white'></span>
-                        </div>
+                        <NotificationBell key={user?.id} user={user} />
                         {!user && (
 
                             <button className='bg-primary text-white px-4 py-2  rounded-xl active:scale-95 transition-all hover:bg-hoverBtn ' onClick={() => navigate("/register")}>Get Started</button>

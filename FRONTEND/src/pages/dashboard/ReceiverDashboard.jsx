@@ -5,7 +5,9 @@ import { FaRegHeart, FaArrowRight, FaTimes, FaMapMarkerAlt } from "react-icons/f
 import { MdOutlinePendingActions } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
 import Cards from './Cards';
-import { getDonationRequests, cancelDonationRequest } from '../../api/donationRequestApi';
+import { getDonationRequests, cancelDonationRequest, updateDonationRequest } from '../../api/donationRequestApi';
+import { updateFoodDonation } from '../../api/ProductApi';
+import { toast } from 'react-toastify';
 
 const ReceiverDashboard = () => {
   const navigate = useNavigate();
@@ -56,10 +58,35 @@ const ReceiverDashboard = () => {
 
   };
 
+  // Mark donation as received (completes the request + the donation)
+  const handleMarkReceived = async (id, donationId) => {
+    if (!window.confirm("Confirm that you received this donation?")) {
+      return;
+    }
+    try {
+      const updated = await updateDonationRequest(id, 'completed');
+      setRequests((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, ...updated } : item))
+      );
+
+      if (donationId) {
+        try {
+          await updateFoodDonation(donationId, { status: 'completed' });
+        } catch (donationError) {
+          console.log("error updating donation status", donationError);
+        }
+      }
+
+      toast.success("Donation marked as received");
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
   const totalRequests = requests.length;
 
   const approved = requests.filter(
-    item => item.status?.toLowerCase() === 'accepted'
+    item => item.status?.toLowerCase() === 'approved'
   ).length;
 
   const pending = requests.filter(
@@ -187,6 +214,15 @@ const ReceiverDashboard = () => {
                               className="text-sm text-red-600 border border-red-200 px-4 py-1.5 rounded-lg hover:bg-red-50"
                             >
                               Cancel Request
+                            </button>
+                          )}
+
+                          {item.status?.toLowerCase() === "approved" && (
+                            <button
+                              onClick={() => handleMarkReceived(item.id, item.donationId)}
+                              className="text-sm text-white bg-emerald-600 px-4 py-1.5 rounded-lg hover:bg-emerald-700 transition"
+                            >
+                              Mark as Received
                             </button>
                           )}
                         </div>

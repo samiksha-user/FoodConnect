@@ -22,6 +22,9 @@ export const createDonationRequest = async (req, res, next) => {
     }
     data.receiverId = receiverId;
 
+
+    
+
     // 2. Ensure Receiver profile exists (self-heal old accounts)
     let receiver = await prisma.receiver.findUnique({
       where: { id: receiverId },
@@ -78,7 +81,11 @@ export const getDonationRequests = async (req, res, next) => {
 
     const requests = await prisma.donationRequest.findMany({
       where,
-      include: { donation: true, receiver: true, statuses: true },
+      include: {
+        donation: true,
+        receiver: { include: { user: true } },
+        statuses: true,
+      },
       orderBy: { requestDate: "desc" },
     });
     res.json(requests);

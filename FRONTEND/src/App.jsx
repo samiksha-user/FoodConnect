@@ -47,7 +47,10 @@ const App = () => {
         <Route path="/dashboard/profile" element={<Profile />} />
         <Route path="/food/:id" element={<ProductDetailPage/>} />
         <Route path="/req" element={<RequestDonation/>} />
-        <Route path="/admin" element={<AdminDashboard/>} />
+        <Route path="/admin" element={
+          <ProtectedRoute role="admin">
+            <AdminDashboard/>
+          </ProtectedRoute>} />
       </Routes>
        {!isAdminPage && <Footer />}
     </div>

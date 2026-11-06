@@ -11,27 +11,35 @@ import {
   MdCheckCircle,
   MdPendingActions,
   MdVolunteerActivism,
-  MdNotifications,
   MdSearch,
   MdVerifiedUser,
 } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import { FaHeart } from "react-icons/fa";
+import { toast } from "react-toastify";
 import Cards from "./Cards";
-import { getUsers } from "../../api/UserApi";
+import NotificationBell from "../../components/NotificationBell";
+import { getUsers, approveUser, rejectUser } from "../../api/UserApi";
 import { getFoodDonations } from "../../api/ProductApi";
+import { getIncomingDonationRequests } from "../../api/donationRequestApi";
+import { getComplaints, updateComplaint } from "../../api/ComplaintApi";
 
 const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [donations, setDonations] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [complaints, setComplaints] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
 
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const currentUser = JSON.parse(localStorage.getItem("user") || "null");
 
   const menuItems = [
     { name: "Dashboard", icon: <MdDashboard /> },
@@ -43,28 +51,89 @@ const AdminDashboard = () => {
 
   // Fetch data from backend
   useEffect(() => {
-    const getData = async () => {
-      try {
-        setLoading(true);
-        setError("");
+    const getData = async (silent = false) => {
+      if (!silent) setLoading(true);
+      if (!silent) setError("");
 
-        const [userData, donationData] = await Promise.all([
-          getUsers(),
-          getFoodDonations(),
-        ]);
+      try {
+        const [userData, donationData, requestData, complaintData] =
+          await Promise.all([
+            getUsers(),
+            getFoodDonations(),
+            getIncomingDonationRequests(),
+            getComplaints(),
+          ]);
 
         setUsers(Array.isArray(userData) ? userData : []);
         setDonations(Array.isArray(donationData) ? donationData : []);
+        setRequests(Array.isArray(requestData) ? requestData : []);
+        setComplaints(Array.isArray(complaintData) ? complaintData : []);
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
-        setError("Failed to load dashboard data. Please try again.");
+        if (!silent) {
+          setError("Failed to load dashboard data. Please try again.");
+        }
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
     };
 
     getData();
+    const interval = setInterval(() => getData(true), 60000);
+
+    return () => clearInterval(interval);
   }, []);
+
+  // Approve or reject a pending user account
+  const handleUserStatus = async (id, action) => {
+    try {
+      const result =
+        action === "approve" ? await approveUser(id) : await rejectUser(id);
+      const updated = result.user || result;
+
+      setUsers((prev) =>
+        prev.map((user) => (user.id === id ? { ...user, ...updated } : user))
+      );
+
+      toast.success(
+        action === "approve" ? "User approved successfully" : "User rejected"
+      );
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  // Resolve a complaint
+  const handleResolveComplaint = async (id) => {
+    try {
+      const updated = await updateComplaint(id, { status: "resolved" });
+
+      setComplaints((prev) =>
+        prev.map((complaint) =>
+          complaint.id === id ? { ...complaint, ...updated } : complaint
+        )
+      );
+
+      toast.success("Complaint marked as resolved");
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  // Admin notification bell: jump to the relevant dashboard tab
+  const handleNotificationSelect = (item) => {
+    if (!item) {
+      setActiveTab("Dashboard");
+    } else if (item.type === "user") {
+      setActiveTab("Users");
+    } else if (item.type === "request") {
+      setActiveTab("Donation Requests");
+    } else if (item.type === "complaint") {
+      setActiveTab("Complaints");
+    }
+
+    setSidebarOpen(false);
+  };
 
   // Logout
   const handleLogout = () => {
@@ -86,6 +155,13 @@ const AdminDashboard = () => {
     );
   };
 
+  // Format dates for display
+  const formatDate = (value) => {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+  };
+
   // Display status badges
   const renderStatus = (status) => {
     const normalizedStatus = normalizeStatus(status);
@@ -97,6 +173,10 @@ const AdminDashboard = () => {
       Requested: "bg-purple-100 text-purple-700",
       Completed: "bg-green-100 text-green-700",
       Rejected: "bg-red-100 text-red-700",
+      Open: "bg-red-100 text-red-700",
+      Resolved: "bg-green-100 text-green-700",
+      In_progress: "bg-blue-100 text-blue-700",
+      "In-progress": "bg-blue-100 text-blue-700",
       Unknown: "bg-gray-100 text-gray-600",
     };
 
@@ -124,13 +204,63 @@ const AdminDashboard = () => {
     (request) => request.status?.toLowerCase() === "completed"
   ).length;
 
+  const openComplaints = complaints.filter(
+    (complaint) => complaint.status?.toLowerCase() !== "resolved"
+  ).length;
+
+  // Number of rows shown in each overview card before "View all"
+  const overviewLimit = 3;
+
   // Recent pending users
   const pendingUsers = users.filter(
     (user) => user.status?.toLowerCase() === "pending"
   );
 
   // Recent donations
-  const recentDonations = [...donations].reverse().slice(0, 5);
+  const recentDonations = [...donations].reverse().slice(0, overviewLimit);
+
+  // Search filter
+  const query = search.trim().toLowerCase();
+
+  const matchesQuery = (...values) =>
+    !query ||
+    values.some((value) =>
+      String(value ?? "")
+        .toLowerCase()
+        .includes(query)
+    );
+
+  const filteredUsers = users.filter((user) =>
+    matchesQuery(user.name, user.email, user.role, user.status)
+  );
+
+  const filteredDonations = donations.filter((donation) =>
+    matchesQuery(
+      donation.foodName,
+      donation.foodType,
+      donation.status,
+      donation.donor?.businessName,
+      donation.item?.name
+    )
+  );
+
+  const filteredRequests = requests.filter((request) =>
+    matchesQuery(
+      request.receiver?.organizationName,
+      request.receiver?.user?.name,
+      request.donation?.foodName,
+      request.status
+    )
+  );
+
+  const filteredComplaints = complaints.filter((complaint) =>
+    matchesQuery(
+      complaint.user?.name,
+      complaint.user?.email,
+      complaint.description,
+      complaint.status
+    )
+  );
 
   // Dashboard content
   const renderContent = () => {
@@ -177,12 +307,13 @@ const AdminDashboard = () => {
                   <th className="p-3">Email</th>
                   <th className="p-3">Role</th>
                   <th className="p-3">Status</th>
+                  <th className="p-3">Actions</th>
                 </tr>
               </thead>
 
               <tbody>
-                {users.length > 0 ? (
-                  users.map((user) => (
+                {filteredUsers.length > 0 ? (
+                  filteredUsers.map((user) => (
                     <tr
                       key={user.id}
                       className="border-b last:border-0 hover:bg-orange-50/50"
@@ -195,22 +326,53 @@ const AdminDashboard = () => {
                         {user.email || "N/A"}
                       </td>
 
-                      <td className="p-3">
+                      <td className="p-3 capitalize">
                         {user.role || "N/A"}
                       </td>
 
                       <td className="p-3">
                         {renderStatus(user.status)}
                       </td>
+
+                      <td className="p-3">
+                        {user.role === "admin" ? (
+                          <span className="text-xs text-gray-400">—</span>
+                        ) : user.status?.toLowerCase() === "pending" ? (
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => handleUserStatus(user.id, "approve")}
+                              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                              Approve
+                            </button>
+
+                            <button
+                              onClick={() => handleUserStatus(user.id, "reject")}
+                              className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        ) : user.status?.toLowerCase() === "rejected" ? (
+                          <button
+                            onClick={() => handleUserStatus(user.id, "approve")}
+                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                          >
+                            Approve
+                          </button>
+                        ) : (
+                          <span className="text-xs text-gray-400">Verified</span>
+                        )}
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan="4"
+                      colSpan="5"
                       className="p-6 text-center text-gray-400"
                     >
-                      No users found.
+                      {query ? "No users match your search." : "No users found."}
                     </td>
                   </tr>
                 )}
@@ -241,14 +403,16 @@ const AdminDashboard = () => {
               </thead>
 
               <tbody>
-                {donations.length > 0 ? (
-                  donations.map((donation) => (
+                {filteredDonations.length > 0 ? (
+                  filteredDonations.map((donation) => (
                     <tr
                       key={donation.id}
                       className="border-b last:border-0 hover:bg-orange-50/50"
                     >
                       <td className="p-3 font-medium text-gray-800">
-                        {donation.foodName || "N/A"}
+                        {donation.foodName ||
+                          donation.item?.name ||
+                          "N/A"}
                       </td>
 
                       <td className="p-3">
@@ -259,6 +423,7 @@ const AdminDashboard = () => {
 
                       <td className="p-3">
                         {donation.quantity ?? "N/A"}
+                        {donation.item?.unit ? ` ${donation.item.unit}` : ""}
                       </td>
 
                       <td className="p-3">
@@ -272,7 +437,9 @@ const AdminDashboard = () => {
                       colSpan="4"
                       className="p-6 text-center text-gray-400"
                     >
-                      No food donations found.
+                      {query
+                        ? "No food donations match your search."
+                        : "No food donations found."}
                     </td>
                   </tr>
                 )}
@@ -297,16 +464,18 @@ const AdminDashboard = () => {
                 <tr className="border-b text-sm text-gray-500">
                   <th className="p-3">Receiver</th>
                   <th className="p-3">Food</th>
+                  <th className="p-3">Quantity</th>
+                  <th className="p-3">Requested</th>
                   <th className="p-3">Status</th>
                 </tr>
               </thead>
 
               <tbody>
-                {requests.length > 0 ? (
-                  requests.map((request) => (
+                {filteredRequests.length > 0 ? (
+                  filteredRequests.map((request) => (
                     <tr
                       key={request.id}
-                      className="border-b last:border-0"
+                      className="border-b last:border-0 hover:bg-orange-50/50"
                     >
                       <td className="p-3 font-medium">
                         {request.receiver?.organizationName ||
@@ -321,6 +490,14 @@ const AdminDashboard = () => {
                       </td>
 
                       <td className="p-3">
+                        {request.quantity ?? "N/A"}
+                      </td>
+
+                      <td className="p-3 text-sm text-gray-500">
+                        {formatDate(request.requestDate)}
+                      </td>
+
+                      <td className="p-3">
                         {renderStatus(request.status)}
                       </td>
                     </tr>
@@ -328,10 +505,12 @@ const AdminDashboard = () => {
                 ) : (
                   <tr>
                     <td
-                      colSpan="3"
+                      colSpan="5"
                       className="p-6 text-center text-gray-400"
                     >
-                      No donation requests found.
+                      {query
+                        ? "No donation requests match your search."
+                        : "No donation requests found."}
                     </td>
                   </tr>
                 )}
@@ -346,16 +525,88 @@ const AdminDashboard = () => {
     if (activeTab === "Complaints") {
       return (
         <div className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-3 text-xl font-bold text-gray-800">
+          <h2 className="mb-2 text-xl font-bold text-gray-800">
             Complaint Management
           </h2>
 
-          <p className="text-gray-500">
+          <p className="mb-5 text-sm text-gray-500">
             Review and resolve complaints submitted by donors and receivers.
+            {openComplaints > 0 && (
+              <span className="ml-1 font-semibold text-orange-600">
+                {openComplaints} open
+              </span>
+            )}
           </p>
 
-          <div className="mt-5 rounded-xl bg-orange-50 p-4 text-sm text-orange-800">
-            Connect your complaints API to display actual complaints.
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[650px] text-left">
+              <thead>
+                <tr className="border-b text-sm text-gray-500">
+                  <th className="p-3">Submitted By</th>
+                  <th className="p-3">Complaint</th>
+                  <th className="p-3">Date</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredComplaints.length > 0 ? (
+                  filteredComplaints.map((complaint) => (
+                    <tr
+                      key={complaint.id}
+                      className="border-b last:border-0 hover:bg-orange-50/50"
+                    >
+                      <td className="p-3">
+                        <p className="font-medium text-gray-800">
+                          {complaint.user?.name || "Unknown user"}
+                        </p>
+
+                        <p className="text-xs text-gray-400">
+                          {complaint.user?.email || ""}
+                        </p>
+                      </td>
+
+                      <td className="max-w-sm p-3 text-sm text-gray-600">
+                        {complaint.description || "N/A"}
+                      </td>
+
+                      <td className="p-3 text-sm text-gray-500">
+                        {formatDate(complaint.createdAt)}
+                      </td>
+
+                      <td className="p-3">
+                        {renderStatus(complaint.status)}
+                      </td>
+
+                      <td className="p-3">
+                        {complaint.status?.toLowerCase() === "resolved" ? (
+                          <span className="text-xs text-gray-400">Resolved</span>
+                        ) : (
+                          <button
+                            onClick={() => handleResolveComplaint(complaint.id)}
+                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                          >
+                            Resolve
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan="5"
+                      className="p-6 text-center text-gray-400"
+                    >
+                      {query
+                        ? "No complaints match your search."
+                        : "No complaints found."}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
       );
@@ -368,30 +619,26 @@ const AdminDashboard = () => {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <Cards
             img={<MdPeople />}
-            text="Total Users"
             heading={totalUsers}
-            
+            subheading="Total Users"
           />
 
           <Cards
             img={<MdRestaurant />}
-            text="Food Donations"
             heading={totalDonations}
-        
+            subheading="Food Donations"
           />
 
           <Cards
             img={<MdPendingActions />}
-            text="Pending Verifications"
             heading={pendingVerifications}
-            
+            subheading="Pending Verifications"
           />
 
           <Cards
             img={<MdCheckCircle />}
-            text="Completed Requests"
             heading={completedRequests}
-            
+            subheading="Completed Requests"
           />
         </div>
 
@@ -431,7 +678,7 @@ const AdminDashboard = () => {
 
             <div className="space-y-4">
               {pendingUsers.length > 0 ? (
-                pendingUsers.slice(0, 5).map((user) => (
+                pendingUsers.slice(0, overviewLimit).map((user) => (
                   <div
                     key={user.id}
                     className="flex flex-col justify-between gap-3 border-b border-gray-100 pb-4 last:border-0 last:pb-0 sm:flex-row sm:items-center"
@@ -548,7 +795,7 @@ const AdminDashboard = () => {
 
               <tbody>
                 {requests.length > 0 ? (
-                  requests.slice(0, 5).map((request) => (
+                  requests.slice(0, overviewLimit).map((request) => (
                     <tr
                       key={request.id}
                       className="border-b text-sm last:border-0 hover:bg-orange-50/50"
@@ -605,14 +852,20 @@ const AdminDashboard = () => {
         }`}
       >
         <div className="flex h-20 items-center justify-between border-b border-gray-100 px-6">
-          <div>
-            <h1 className="text-2xl font-bold text-orange-600">
-              Re<span className="text-gray-800">Plate</span>
-            </h1>
+          <div className="flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-700">
+              <FaHeart className="text-lg text-white" />
+            </div>
 
-            <p className="mt-1 text-xs text-gray-400">
-              Admin Dashboard
-            </p>
+            <div>
+              <h1 className="text-xl font-bold text-orange-600">
+                Food<span className="text-gray-800">Connect</span>
+              </h1>
+
+              <p className="mt-0.5 text-xs text-gray-400">
+                Admin Dashboard
+              </p>
+            </div>
           </div>
 
           <button
@@ -657,16 +910,16 @@ const AdminDashboard = () => {
             className="mb-4 flex w-full items-center gap-3 rounded-xl bg-orange-50 p-3 text-left"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-600 font-bold text-white">
-              A
+              {(currentUser?.name || "A").charAt(0).toUpperCase()}
             </div>
 
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-gray-800">
-                Administrator
+              <p className="truncate text-sm font-semibold text-gray-800">
+                {currentUser?.name || "Administrator"}
               </p>
 
-              <p className="text-xs text-gray-500">
-                System Admin
+              <p className="truncate text-xs text-gray-500">
+                {currentUser?.email || "System Admin"}
               </p>
             </div>
           </button>
@@ -706,18 +959,17 @@ const AdminDashboard = () => {
               <input
                 type="text"
                 placeholder="Search..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
                 className="w-28 bg-transparent text-sm outline-none lg:w-40"
               />
             </div>
 
-            <button
-              className="relative text-2xl text-gray-500 hover:text-orange-600"
-              aria-label="Notifications"
-            >
-              <MdNotifications />
-
-              <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-orange-500" />
-            </button>
+            <NotificationBell
+              key={currentUser?.id}
+              user={currentUser}
+              onItemClick={handleNotificationSelect}
+            />
           </div>
         </header>
 
