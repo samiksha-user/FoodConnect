@@ -10,6 +10,7 @@ import {
 import { protect } from "../middleware/auth.js";
 import { authorize } from "../middleware/authorize.js";
 import upload from "../middleware/upload.js";
+import { requireApproved } from "../middleware/requireApproved.js";
 
 const router = express.Router();
 
@@ -30,6 +31,7 @@ router.get("/:id", getFoodDonation);
 router.post(
   "/",
   protect,
+  requireApproved,
   authorize("donor", "admin"),
   upload.single("image"),
   createFoodDonation

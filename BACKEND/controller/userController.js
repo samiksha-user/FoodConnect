@@ -1,6 +1,7 @@
 import prisma from "../DB/db.config.mjs";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { sendApprovalEmail, sendRejectionEmail } from "../services/mail.service.js";
 
 const signToken = (user) =>
   jwt.sign(
@@ -50,11 +51,12 @@ export const createUser = async (req, res, next) => {
 
     const hashed = await bcrypt.hash(password, 10);
 
-    // No admin approval — everyone is active immediately.
-    const status = "approved";
+    // Donor/receiver need admin approval; admin accounts are auto-approved.
+    const status = role === "admin" ? "approved" : "pending";
+    const approvedAt = role === "admin" ? new Date() : null;
 
     const user = await prisma.user.create({
-      data: { name, email, password: hashed, phone, address, role, status },
+      data: { name, email, password: hashed, phone, address, role, status, approvedAt },
     });
 
 
@@ -104,7 +106,14 @@ export const createUser = async (req, res, next) => {
         }
       }
     });
-    res.status(201).json({ user: safeUser(userWithRelations), token: signToken(user) });
+    // No token for pending users — they can only login after admin approval.
+    res.status(201).json({
+      message:
+        role === "admin"
+          ? "Account created successfully."
+          : "Registration request sent for approval. After approval you can login.",
+      user: safeUser(userWithRelations),
+    });
   } catch (error) {
     next(error);
   }
@@ -141,6 +150,18 @@ export const loginUser = async (req, res, next) => {
     if (!ok) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
+    if(user.status === "pending"){
+      return res.status(403).json({
+        status:user.status,
+        message:"Your registration request is sent for approval. After approval you can login",
+      });
+    }
+    if(user.status === "rejected"){
+      return res.status(403).json({
+        status:user.status,
+        message:"Your registration request was rejected by the admin."
+      });
+    }
 
     res.json({ user: safeUser(user), token: signToken(user) });
   } catch (error) {
@@ -164,7 +185,9 @@ export const getUsers = async (req, res, next) => {
         address: true,
         role: true,
         status: true,
+         approvedAt: true,
         createdAt: true,
+       
       },
       orderBy: { createdAt: "desc" },
     });
@@ -195,7 +218,9 @@ export const getUser = async (req, res, next) => {
         address: true,
         role: true,
         status: true,
+         approvedAt: true,
         createdAt: true,
+       
 
         donor: true,
         receiver: true,
@@ -218,7 +243,19 @@ export const getUser = async (req, res, next) => {
 // UPDATE
 export const updateUser = async (req, res, next) => {
   try {
+    const userId=Number(req.params.id);
     const data = { ...req.body };
+
+    const existingUser=await prisma.user.findUnique({
+      where:{id:userId}
+    })
+    if(!existingUser){
+      return res.status(404).json({
+        message:"User not found"
+      });
+    }
+
+
     if (data.password) {
       data.password = await bcrypt.hash(data.password, 10);
     }
@@ -228,15 +265,56 @@ export const updateUser = async (req, res, next) => {
       delete data.status;
     }
 
+    // Keep approvedAt in sync whenever an admin changes the status
+    if (
+      req.user.role === "admin" &&
+      data.status &&
+      data.status !== existingUser.status
+    ) {
+      data.approvedAt = data.status === "approved" ? new Date() : null;
+    }
+
+//update user
     const user = await prisma.user.update({
       where: {
-        id: Number(req.params.id),
+        id: userId
       },
 
       data,
     });
 
-    res.json(safeUser(user));
+    //send email when status changes
+    try {
+      if (
+        existingUser.status !== "approved" &&
+        user.status == "approved"
+      ) {
+        await sendApprovalEmail({
+          to: user.email,
+          name: user.name,
+          role: user.role,
+          approvedAt: user.approvedAt || new Date(),
+        });
+      }
+
+      //send rejection email
+      if (
+        existingUser.status !== "rejected" &&
+        user.status === "rejected"
+      ) {
+        await sendRejectionEmail({
+          to: user.email,
+          name: user.name
+        });
+      }
+    } catch (mailError) {
+      console.error("Status email failed:", mailError.message);
+    }
+
+    res.json(
+      {
+        message:"User updated successfully",
+        user:safeUser(user)});
   } catch (error) {
     next(error);
   }

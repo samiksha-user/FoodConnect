@@ -1,4 +1,5 @@
 import prisma from "../DB/db.config.mjs";
+import { sendApprovalEmail, sendRejectionEmail } from "../services/mail.service.js";
 
 // CREATE - id must be an existing User id with role=admin
 export const createAdmin = async (req, res, next) => {
@@ -105,6 +106,7 @@ export const getPendingUsers = async (req, res, next) => {
         address: true,
         role: true,
         status: true,
+        approvedAt: true,
         createdAt: true,
       },
       orderBy: { createdAt: "desc" },
@@ -124,9 +126,11 @@ export const approveUser = async (req, res, next) => {
     if (user.role === "admin") {
       return res.status(400).json({ message: "Admin accounts need no approval" });
     }
+       const approvedAt = new Date();
+
     const updated = await prisma.user.update({
       where: { id },
-      data: { status: "approved" },
+      data: { status: "approved",approvedAt },
       select: {
         id: true,
         name: true,
@@ -135,10 +139,21 @@ export const approveUser = async (req, res, next) => {
         address: true,
         role: true,
         status: true,
+        approvedAt:true,
         createdAt: true,
       },
     });
-    res.json({ message: "User approved successfully", user: updated });
+    try{
+      await sendApprovalEmail({
+        to:updated.email,
+        name:updated.name,
+        role:updated.role,
+        approvedAt,
+      });
+    }catch(mailError){
+        console.log("Approval email failed",mailError.message);
+      }
+    res.json({ message: "User approved successfully. Notification email sent.", user: updated });
   } catch (error) {
     next(error);
   }
@@ -155,7 +170,7 @@ export const rejectUser = async (req, res, next) => {
     }
     const updated = await prisma.user.update({
       where: { id },
-      data: { status: "rejected" },
+      data: { status: "rejected",approvedAt:null },
       select: {
         id: true,
         name: true,
@@ -164,9 +179,19 @@ export const rejectUser = async (req, res, next) => {
         address: true,
         role: true,
         status: true,
+        approvedAt:true,
         createdAt: true,
       },
     });
+
+       try {
+      await sendRejectionEmail({ 
+        to: updated.email, 
+        name: updated.name });
+    } catch (mailError) {
+      console.error("Rejection email failed:", mailError.message);
+    }
+
     res.json({ message: "User rejected", user: updated });
   } catch (error) {
     next(error);

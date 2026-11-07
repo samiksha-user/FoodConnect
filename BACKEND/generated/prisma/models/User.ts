@@ -43,6 +43,7 @@ export type UserMinAggregateOutputType = {
   address: string | null
   role: $Enums.Role | null
   status: $Enums.UserStatus | null
+  approvedAt: Date | null
   createdAt: Date | null
 }
 
@@ -55,6 +56,7 @@ export type UserMaxAggregateOutputType = {
   address: string | null
   role: $Enums.Role | null
   status: $Enums.UserStatus | null
+  approvedAt: Date | null
   createdAt: Date | null
 }
 
@@ -67,6 +69,7 @@ export type UserCountAggregateOutputType = {
   address: number
   role: number
   status: number
+  approvedAt: number
   createdAt: number
   _all: number
 }
@@ -89,6 +92,7 @@ export type UserMinAggregateInputType = {
   address?: true
   role?: true
   status?: true
+  approvedAt?: true
   createdAt?: true
 }
 
@@ -101,6 +105,7 @@ export type UserMaxAggregateInputType = {
   address?: true
   role?: true
   status?: true
+  approvedAt?: true
   createdAt?: true
 }
 
@@ -113,6 +118,7 @@ export type UserCountAggregateInputType = {
   address?: true
   role?: true
   status?: true
+  approvedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -212,6 +218,7 @@ export type UserGroupByOutputType = {
   address: string | null
   role: $Enums.Role
   status: $Enums.UserStatus
+  approvedAt: Date | null
   createdAt: Date
   _count: UserCountAggregateOutputType | null
   _avg: UserAvgAggregateOutputType | null
@@ -247,6 +254,7 @@ export type UserWhereInput = {
   address?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  approvedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   donor?: Prisma.XOR<Prisma.DonorNullableScalarRelationFilter, Prisma.DonorWhereInput> | null
   receiver?: Prisma.XOR<Prisma.ReceiverNullableScalarRelationFilter, Prisma.ReceiverWhereInput> | null
@@ -263,6 +271,7 @@ export type UserOrderByWithRelationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   donor?: Prisma.DonorOrderByWithRelationInput
   receiver?: Prisma.ReceiverOrderByWithRelationInput
@@ -282,6 +291,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   address?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  approvedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   donor?: Prisma.XOR<Prisma.DonorNullableScalarRelationFilter, Prisma.DonorWhereInput> | null
   receiver?: Prisma.XOR<Prisma.ReceiverNullableScalarRelationFilter, Prisma.ReceiverWhereInput> | null
@@ -298,6 +308,7 @@ export type UserOrderByWithAggregationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _avg?: Prisma.UserAvgOrderByAggregateInput
@@ -318,6 +329,7 @@ export type UserScalarWhereWithAggregatesInput = {
   address?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
+  approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
 
@@ -329,6 +341,7 @@ export type UserCreateInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorCreateNestedOneWithoutUserInput
   receiver?: Prisma.ReceiverCreateNestedOneWithoutUserInput
@@ -345,6 +358,7 @@ export type UserUncheckedCreateInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorUncheckedCreateNestedOneWithoutUserInput
   receiver?: Prisma.ReceiverUncheckedCreateNestedOneWithoutUserInput
@@ -360,6 +374,7 @@ export type UserUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUpdateOneWithoutUserNestedInput
   receiver?: Prisma.ReceiverUpdateOneWithoutUserNestedInput
@@ -376,6 +391,7 @@ export type UserUncheckedUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUncheckedUpdateOneWithoutUserNestedInput
   receiver?: Prisma.ReceiverUncheckedUpdateOneWithoutUserNestedInput
@@ -392,6 +408,7 @@ export type UserCreateManyInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -403,6 +420,7 @@ export type UserUpdateManyMutationInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -415,6 +433,7 @@ export type UserUncheckedUpdateManyInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -427,6 +446,7 @@ export type UserCountOrderByAggregateInput = {
   address?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -443,6 +463,7 @@ export type UserMaxOrderByAggregateInput = {
   address?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -455,6 +476,7 @@ export type UserMinOrderByAggregateInput = {
   address?: Prisma.SortOrder
   role?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -481,6 +503,10 @@ export type EnumRoleFieldUpdateOperationsInput = {
 
 export type EnumUserStatusFieldUpdateOperationsInput = {
   set?: $Enums.UserStatus
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -559,6 +585,7 @@ export type UserCreateWithoutDonorInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   receiver?: Prisma.ReceiverCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
@@ -574,6 +601,7 @@ export type UserUncheckedCreateWithoutDonorInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   receiver?: Prisma.ReceiverUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
@@ -604,6 +632,7 @@ export type UserUpdateWithoutDonorInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receiver?: Prisma.ReceiverUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
@@ -619,6 +648,7 @@ export type UserUncheckedUpdateWithoutDonorInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   receiver?: Prisma.ReceiverUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
@@ -633,6 +663,7 @@ export type UserCreateWithoutReceiverInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
@@ -648,6 +679,7 @@ export type UserUncheckedCreateWithoutReceiverInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
@@ -678,6 +710,7 @@ export type UserUpdateWithoutReceiverInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
@@ -693,6 +726,7 @@ export type UserUncheckedUpdateWithoutReceiverInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
@@ -707,6 +741,7 @@ export type UserCreateWithoutAdminInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorCreateNestedOneWithoutUserInput
   receiver?: Prisma.ReceiverCreateNestedOneWithoutUserInput
@@ -722,6 +757,7 @@ export type UserUncheckedCreateWithoutAdminInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorUncheckedCreateNestedOneWithoutUserInput
   receiver?: Prisma.ReceiverUncheckedCreateNestedOneWithoutUserInput
@@ -752,6 +788,7 @@ export type UserUpdateWithoutAdminInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUpdateOneWithoutUserNestedInput
   receiver?: Prisma.ReceiverUpdateOneWithoutUserNestedInput
@@ -767,6 +804,7 @@ export type UserUncheckedUpdateWithoutAdminInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUncheckedUpdateOneWithoutUserNestedInput
   receiver?: Prisma.ReceiverUncheckedUpdateOneWithoutUserNestedInput
@@ -781,6 +819,7 @@ export type UserCreateWithoutComplaintsInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorCreateNestedOneWithoutUserInput
   receiver?: Prisma.ReceiverCreateNestedOneWithoutUserInput
@@ -796,6 +835,7 @@ export type UserUncheckedCreateWithoutComplaintsInput = {
   address?: string | null
   role: $Enums.Role
   status?: $Enums.UserStatus
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   donor?: Prisma.DonorUncheckedCreateNestedOneWithoutUserInput
   receiver?: Prisma.ReceiverUncheckedCreateNestedOneWithoutUserInput
@@ -826,6 +866,7 @@ export type UserUpdateWithoutComplaintsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUpdateOneWithoutUserNestedInput
   receiver?: Prisma.ReceiverUpdateOneWithoutUserNestedInput
@@ -841,6 +882,7 @@ export type UserUncheckedUpdateWithoutComplaintsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   donor?: Prisma.DonorUncheckedUpdateOneWithoutUserNestedInput
   receiver?: Prisma.ReceiverUncheckedUpdateOneWithoutUserNestedInput
@@ -887,6 +929,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   address?: boolean
   role?: boolean
   status?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   donor?: boolean | Prisma.User$donorArgs<ExtArgs>
   receiver?: boolean | Prisma.User$receiverArgs<ExtArgs>
@@ -904,6 +947,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   address?: boolean
   role?: boolean
   status?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -916,6 +960,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   address?: boolean
   role?: boolean
   status?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -928,10 +973,11 @@ export type UserSelectScalar = {
   address?: boolean
   role?: boolean
   status?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "phone" | "address" | "role" | "status" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "password" | "phone" | "address" | "role" | "status" | "approvedAt" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   donor?: boolean | Prisma.User$donorArgs<ExtArgs>
   receiver?: boolean | Prisma.User$receiverArgs<ExtArgs>
@@ -959,6 +1005,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     address: string | null
     role: $Enums.Role
     status: $Enums.UserStatus
+    approvedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -1395,6 +1442,7 @@ export interface UserFieldRefs {
   readonly address: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
+  readonly approvedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     

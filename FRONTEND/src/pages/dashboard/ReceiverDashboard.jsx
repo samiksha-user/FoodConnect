@@ -19,6 +19,20 @@ const ReceiverDashboard = () => {
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
+  const formatDateTime = (value) => {
+    if (!value) return '—'
+    const date = new Date(value)
+    if (Number.isNaN(date.getTime())) return '—'
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    })
+  }
+
   useEffect(() => {
     const fetchRequests = async () => {
       try {
@@ -107,6 +121,11 @@ const ReceiverDashboard = () => {
             <h3 className='text-4xl font-semibold'>
               Welcome, {user?.name || 'Receiver'}!
             </h3>
+            {user?.approvedAt && (
+              <p className='text-sm text-gray-500 mt-1'>
+                Account approved on {formatDateTime(user.approvedAt)}
+              </p>
+            )}
             <p className='text-xl text-gray-600'>
               Your food requests and collections.
             </p>

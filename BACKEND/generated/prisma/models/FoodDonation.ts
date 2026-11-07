@@ -636,10 +636,6 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type FoodDonationCreateNestedOneWithoutRequestsInput = {
   create?: Prisma.XOR<Prisma.FoodDonationCreateWithoutRequestsInput, Prisma.FoodDonationUncheckedCreateWithoutRequestsInput>
   connectOrCreate?: Prisma.FoodDonationCreateOrConnectWithoutRequestsInput

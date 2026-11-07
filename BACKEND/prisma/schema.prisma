@@ -29,6 +29,7 @@ model User {
   address   String?
   role      Role
   status    UserStatus @default(approved)
+  approvedAt DateTime?
   createdAt DateTime   @default(now())
 
   donor      Donor?

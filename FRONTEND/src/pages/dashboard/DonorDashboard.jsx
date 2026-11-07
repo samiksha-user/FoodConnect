@@ -153,6 +153,11 @@ const DonorDashboard = () => {
         <div className='pt-5 flex flex-col md:flex-row md:justify-between md:items-center gap-4'>
           <div>
             <h3 className='text-3xl sm:text-4xl font-semibold'>Welcome, {user?.name || 'Donor'}!</h3>
+
+            {user?.approvedAt && (
+              <p className='text-sm text-gray-500 mt-1'>Account approved on {formatDateTime(user.approvedAt)}</p>
+            )}
+            
             <p className='text-base sm:text-xl text-gray-600'>Your food requests and collections.</p>
           </div>
           <button
