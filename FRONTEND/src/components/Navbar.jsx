@@ -63,6 +63,15 @@ const Navbar = () => {
                                 }`
                             } to='/'>Home</NavLink>
 
+                            {!user && (
+                                <NavLink className={({ isActive }) =>
+                                    `border-b-2 transition-all duration-300 ${isActive
+                                        ? "border-primary"
+                                        : "border-transparent hover:border-amber-400"
+                                    }`
+                                } to='/about'>About</NavLink>
+                            )}
+
                             <NavLink className={({ isActive }) =>
                                 `border-b-2 transition-all duration-300 ${isActive
                                     ? "border-primary"
@@ -88,6 +97,14 @@ const Navbar = () => {
                                         : "border-transparent hover:border-amber-400"
                                     }`
                                 } to='/dashboard'>Dashboard</NavLink>
+                            )}
+                            {user && (
+                                <NavLink className={({ isActive }) =>
+                                    `border-b-2 transition-all duration-300 ${isActive
+                                        ? "border-primary"
+                                        : "border-transparent hover:border-amber-400"
+                                    }`
+                                } to='/complaint'>Complaint</NavLink>
                             )}
                         </div>
                     </div>
@@ -127,11 +144,15 @@ const Navbar = () => {
             }>
                 <div className='max-w-7xl mx-auto w-full flex flex-col px-4 sm:px-6 pt-24 text-gray-600 font-semibold'>
                     <NavLink to='/' className=' border-gray-800 p-4 hover:text-primary '>Home</NavLink>
+                    {!user && (
+                        <NavLink to='/about' className=' border-gray-800 p-4  hover:text-primary'>About</NavLink>
+                    )}
                     <NavLink to='/browseFood' className=' border-gray-800 p-4  hover:text-primary'>Browse Food</NavLink>
                     {user && (
                         <>
                             <NavLink to='/donateFood' className=' border-gray-800 p-4  hover:text-primary'>Donate Food</NavLink>
                             <NavLink to='/dashboard' className=' border-gray-800 p-4  hover:text-primary'>Dashboard</NavLink>
+                            <NavLink to='/complaint' className=' border-gray-800 p-4  hover:text-primary'>Complaint</NavLink>
                             <NavLink to='/dashboard/profile' className=' border-gray-800 p-4  hover:text-primary'>Profile</NavLink>
                             <NavLink to='/logOut' className=' border-gray-800 p-4  hover:text-primary' onClick={handleLogout}>Log Out</NavLink>
                         </>

@@ -1,6 +1,12 @@
 
 import prisma from "../DB/db.config.mjs";
 import { uploadFile } from "../services/storage.service.js";
+import { sendNewPostEmail } from "../services/mail.service.js";
+import {
+  expireDueDonations,
+  isExpired,
+  parseExpiryDate,
+} from "../services/foodStatusService.js";
 
 // CREATE
 // Donor ID comes from the logged-in user.
@@ -76,9 +82,9 @@ export const createFoodDonation = async (req, res, next) => {
     // Validate expiryDate
     // --------------------------------------------------
     if (data.expiryDate) {
-      const expiryDate = new Date(data.expiryDate);
+      const expiryDate = parseExpiryDate(data.expiryDate);
 
-      if (isNaN(expiryDate.getTime())) {
+      if (!expiryDate) {
         return res.status(400).json({
           message:
             "Invalid expiryDate. Use format YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss",
@@ -229,9 +235,8 @@ export const createFoodDonation = async (req, res, next) => {
     // --------------------------------------------------
     // Default status
     // --------------------------------------------------
-    if (!data.status) {
-      data.status = "available";
-    }
+    delete data.status;
+    data.status = isExpired(data.expiryDate) ? "expired" : "available";
 
     // --------------------------------------------------
     // CREATE FOOD DONATION
@@ -239,6 +244,39 @@ export const createFoodDonation = async (req, res, next) => {
     const donation = await prisma.foodDonation.create({
       data,
     });
+
+    // Notify approved receivers by email. Mail failures must not block the post.
+    if (donation.status === "available") {
+      try {
+        const receivers = await prisma.user.findMany({
+          where: { role: "receiver", status: "approved" },
+          select: { name: true, email: true },
+        });
+
+        const postUrl =
+          (process.env.FRONTEND_URL || "http://localhost:5173") +
+          "/food/" +
+          donation.id;
+
+        for (const receiver of receivers) {
+          if (!receiver.email) continue;
+
+          await sendNewPostEmail({
+            to: receiver.email,
+            receiverName: receiver.name,
+            donorName: donor?.businessName,
+            foodName: donation.foodName,
+            quantity: donation.quantity,
+            location: donation.location,
+            expiryDate: donation.expiryDate,
+            pickupTime: donation.pickupTime,
+            postUrl,
+          });
+        }
+      } catch (mailError) {
+        console.error("New post receiver email failed:", mailError.message);
+      }
+    }
 
     res.status(201).json(donation);
   } catch (error) {
@@ -252,11 +290,15 @@ export const createFoodDonation = async (req, res, next) => {
 
 export const getFoodDonations = async (req, res, next) => {
   try {
-    const where = {};
+    await expireDueDonations();
 
-    if (req.query.status) {
-      where.status = req.query.status;
+    if (String(req.query.status || "").toLowerCase() === "cancelled") {
+      return res.json([]);
     }
+
+    const where = {
+      status: req.query.status || { not: "cancelled" },
+    };
 
     if (req.query.donorId) {
       where.donorId = Number(req.query.donorId);
@@ -291,6 +333,8 @@ export const getFoodDonations = async (req, res, next) => {
 
 export const getMyFoodDonations = async (req, res, next) => {
   try {
+    await expireDueDonations();
+
     const donations = await prisma.foodDonation.findMany({
       where: {
         donorId: Number(req.user.id),
@@ -318,6 +362,8 @@ export const getMyFoodDonations = async (req, res, next) => {
 
 export const getFoodDonation = async (req, res, next) => {
   try {
+    await expireDueDonations();
+
     const id=Number(req.params.id);
     
     const donation = await prisma.foodDonation.findUnique({
@@ -340,7 +386,7 @@ export const getFoodDonation = async (req, res, next) => {
       },
     });
 
-    if (!donation) {
+    if (!donation || donation.status === "cancelled") {
       return res.status(404).json({
         message: "FoodDonation not found",
       });
@@ -358,6 +404,8 @@ export const getFoodDonation = async (req, res, next) => {
 
 export const updateFoodDonation = async (req, res, next) => {
   try {
+    await expireDueDonations();
+
     // --------------------------------------------------
     // Find existing donation
     // --------------------------------------------------
@@ -382,6 +430,12 @@ export const updateFoodDonation = async (req, res, next) => {
     ) {
       return res.status(403).json({
         message: "Forbidden: you can only edit your own donations",
+      });
+    }
+
+    if (existing.status !== "available") {
+      return res.status(409).json({
+        message: "Only available donations can be edited",
       });
     }
 
@@ -489,9 +543,9 @@ export const updateFoodDonation = async (req, res, next) => {
     // Validate expiryDate
     // --------------------------------------------------
     if (data.expiryDate) {
-      const expiryDate = new Date(data.expiryDate);
+      const expiryDate = parseExpiryDate(data.expiryDate);
 
-      if (isNaN(expiryDate.getTime())) {
+      if (!expiryDate) {
         return res.status(400).json({
           message:
             "Invalid expiryDate. Use format YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss",
@@ -516,6 +570,23 @@ export const updateFoodDonation = async (req, res, next) => {
     delete data.guestDate;
     delete data.category;
     delete data.unit;
+    delete data.status;
+
+    const nextExpiryDate =
+      data.expiryDate !== undefined ? data.expiryDate : existing.expiryDate;
+
+    if (
+      ["available", "reserved"].includes(existing.status) &&
+      isExpired(nextExpiryDate)
+    ) {
+      data.status = "expired";
+    } else if (
+      existing.status === "expired" &&
+      data.expiryDate &&
+      !isExpired(data.expiryDate)
+    ) {
+      data.status = "available";
+    }
 
     // --------------------------------------------------
     // UPDATE FOOD DONATION
@@ -540,6 +611,8 @@ export const updateFoodDonation = async (req, res, next) => {
 
 export const deleteFoodDonation = async (req, res, next) => {
   try {
+    await expireDueDonations();
+
     // --------------------------------------------------
     // Find donation
     // --------------------------------------------------
@@ -567,17 +640,34 @@ export const deleteFoodDonation = async (req, res, next) => {
       });
     }
 
-    // --------------------------------------------------
-    // Delete
-    // --------------------------------------------------
-    await prisma.foodDonation.delete({
-      where: {
-        id: Number(req.params.id),
-      },
-    });
+    if (existing.status !== "available") {
+      return res.status(409).json({
+        message: "Only available donations can be cancelled",
+      });
+    }
+
+    await prisma.$transaction([
+      prisma.foodDonation.update({
+        where: {
+          id: existing.id,
+        },
+        data: {
+          status: "cancelled",
+        },
+      }),
+      prisma.donationRequest.updateMany({
+        where: {
+          donationId: existing.id,
+          status: { in: ["pending", "approved"] },
+        },
+        data: {
+          status: "rejected",
+        },
+      }),
+    ]);
 
     res.json({
-      message: "FoodDonation deleted successfully",
+      message: "FoodDonation cancelled successfully",
     });
   } catch (error) {
     next(error);

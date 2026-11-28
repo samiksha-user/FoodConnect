@@ -207,6 +207,13 @@ export type IntNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
 }
 
+export type EnumFoodDonationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.FoodDonationStatus | Prisma.EnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFoodDonationStatusFilter<$PrismaModel> | $Enums.FoodDonationStatus
+}
+
 export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
@@ -221,6 +228,16 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type EnumFoodDonationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FoodDonationStatus | Prisma.EnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFoodDonationStatusWithAggregatesFilter<$PrismaModel> | $Enums.FoodDonationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFoodDonationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFoodDonationStatusFilter<$PrismaModel>
 }
 
 export type NestedIntFilter<$PrismaModel = never> = {
@@ -418,6 +435,13 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
+export type NestedEnumFoodDonationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.FoodDonationStatus | Prisma.EnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFoodDonationStatusFilter<$PrismaModel> | $Enums.FoodDonationStatus
+}
+
 export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel> | null
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel> | null
@@ -443,6 +467,16 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumFoodDonationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FoodDonationStatus | Prisma.EnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FoodDonationStatus[] | Prisma.ListEnumFoodDonationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFoodDonationStatusWithAggregatesFilter<$PrismaModel> | $Enums.FoodDonationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFoodDonationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFoodDonationStatusFilter<$PrismaModel>
 }
 
 

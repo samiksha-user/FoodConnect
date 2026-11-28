@@ -180,8 +180,10 @@ export const ComplaintScalarFieldEnum = {
   userId: 'userId',
   adminId: 'adminId',
   description: 'description',
+  reply: 'reply',
   status: 'status',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  repliedAt: 'repliedAt'
 } as const
 
 export type ComplaintScalarFieldEnum = (typeof ComplaintScalarFieldEnum)[keyof typeof ComplaintScalarFieldEnum]

@@ -99,11 +99,15 @@ const DonorDashboard = () => {
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this donation? This cannot be undone.")) return
+    if (!window.confirm("Cancel this donation? It will only be visible in your dashboard.")) return
     try {
       await deleteFoodDonation(id)
-      setDonations((prev) => prev.filter((item) => item.id !== id))
-      toast.success("Donation deleted")
+      setDonations((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status: 'cancelled' } : item
+        )
+      )
+      toast.success("Donation cancelled")
     } catch (error) {
       toast.error(error.message)
     }
@@ -278,9 +282,22 @@ const DonorDashboard = () => {
                     item.requests?.length ??
                     donationreq.filter((req) => req.donationId === item.id).length
                   }
-                  onViewDetails={() => navigate(`/food/${item.id}`)}
-                  onEdit={() => toast.info('Edit feature coming soon')}
-                  onDelete={() => handleDelete(item.id)}
+                  onViewDetails={
+                    statusOf(item.status) === 'cancelled'
+                      ? undefined
+                      : () => navigate(`/food/${item.id}`)
+                  }
+                  onEdit={
+                    statusOf(item.status) === 'available'
+                      ? () => toast.info('Edit feature coming soon')
+                      : undefined
+                  }
+                  onDelete={
+                    statusOf(item.status) === 'available'
+                      ? () => handleDelete(item.id)
+                      : undefined
+                  }
+                  deleteLabel="Cancel Donation"
                   showButtons={false}
                 />
               ))

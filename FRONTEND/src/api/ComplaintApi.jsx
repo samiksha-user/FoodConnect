@@ -1,5 +1,42 @@
 import API_URL from "./config";
 
+export const createComplaint = async (description) => {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(`${API_URL}/complaints`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ description }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to submit complaint");
+  }
+
+  return data;
+};
+
+export const getMyComplaints = async () => {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(`${API_URL}/complaints/my`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch your complaints");
+  }
+
+  return response.json();
+};
+
 export const getComplaints = async () => {
   const token = localStorage.getItem("token");
 

@@ -4,10 +4,14 @@ import { IoLocationOutline } from "react-icons/io5";
 import {useNavigate} from 'react-router-dom'
 
 
-import { FaRegClock } from "react-icons/fa";
+import { FaRegClock, FaUser } from "react-icons/fa";
+import { expiryToneClass, getExpiryTimeLeft } from "../utils/expiryTime";
 
 const DonationCard = ({ donation,item }) => {
     const navigate=useNavigate();
+    const expiry = getExpiryTimeLeft(donation.expiryDate);
+    const expiryLabel = donation.status === 'expired' ? 'Expired' : expiry.label;
+    const expiryClass = donation.status === 'expired' ? 'text-red-600' : expiryToneClass(expiry.tone);
     return (
         <div className='border border-gray-300 flex flex-col overflow-hidden bg-white rounded-lg  shadow-sm w-full max-w-md mx-auto' onClick={()=>navigate(`/food/${donation.id}`)}>
 
@@ -32,11 +36,11 @@ const DonationCard = ({ donation,item }) => {
               <div className='flex justify-between items-center'>
                   <div className='flex items-center gap-1 pb-2'>
                     <FaRegClock  className='text-primary'/>
-                    <p className='text-sm'>{donation.expiryDate?.split("T")[0]}</p>  
+                    <p className={`text-sm font-medium ${expiryClass}`}>{expiryLabel}</p>
                 </div>
                 <div className='flex items-center gap-1 pb-2'>
-                    <FaRegClock  className='text-primary'/>
-                    <p className='text-sm'>pickup Time : {donation.pickupTime}</p>
+                    <FaUser className='text-primary'/>
+                    <p className='text-sm'>by {donation.donor?.businessName || donation.donor?.user?.name || 'Unknown donor'}</p>
                 </div>
               </div>
                

@@ -1,10 +1,21 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DonationCard from './DonationCard';
 import { getFoodDonations, getFoodItems } from '../api/ProductApi';
 
 const AvailableNow = () => {
   const [donations, setDonations] = useState([]);
   const [itemDonation, setItemDonation] = useState([]);
+  const navigate = useNavigate();
+
+  const handlePostDonation = () => {
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    navigate(user ? '/donateFood' : '/signIn');
+  };
+
+  const handleCreateAccount = () => {
+    navigate('/register');
+  };
 
   useEffect(() => {
     const getData = async () => {
@@ -69,11 +80,11 @@ const AvailableNow = () => {
         </div>
 
         <div className="flex gap-6 pt-2">
-          <button className="px-4 py-2 bg-white text-black rounded-xl">
+          <button onClick={handlePostDonation} className="px-4 py-2 bg-white text-black rounded-xl">
             Post a donation
           </button>
 
-          <button className="border border-white px-4 py-2 rounded-xl text-white">
+          <button onClick={handleCreateAccount} className="border border-white px-4 py-2 rounded-xl text-white">
             Create account
           </button>
         </div>

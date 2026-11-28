@@ -25,3 +25,14 @@ export const UserStatus = {
 } as const
 
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
+
+
+export const FoodDonationStatus = {
+  available: 'available',
+  reserved: 'reserved',
+  expired: 'expired',
+  completed: 'completed',
+  cancelled: 'cancelled'
+} as const
+
+export type FoodDonationStatus = (typeof FoodDonationStatus)[keyof typeof FoodDonationStatus]

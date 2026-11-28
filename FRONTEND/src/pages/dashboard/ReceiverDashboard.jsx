@@ -1,12 +1,12 @@
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { GoClock } from "react-icons/go";
 import { FaRegHeart, FaArrowRight, FaTimes, FaMapMarkerAlt } from "react-icons/fa";
 import { MdOutlinePendingActions } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
 import Cards from './Cards';
 import { getDonationRequests, cancelDonationRequest, updateDonationRequest } from '../../api/donationRequestApi';
-import { updateFoodDonation } from '../../api/ProductApi';
+import { getFoodDonations, updateFoodDonation } from '../../api/ProductApi';
 import { toast } from 'react-toastify';
 
 const ReceiverDashboard = () => {
@@ -32,20 +32,93 @@ const ReceiverDashboard = () => {
       hour12: true,
     })
   }
+  const prevStatusesRef = useRef({});
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchRequests = async () => {
       try {
         const data = await getDonationRequests();
+        if (cancelled) return;
+
+        // Show a toast when a status changes between polls
+        data.forEach((item) => {
+          const old = prevStatusesRef.current[item.id];
+          const current = (item.status || "").toLowerCase();
+
+          if (old && old !== current) {
+            if (current === "approved") toast.success("Your request was accepted!");
+            else if (current === "rejected") toast.error("Your request was rejected.");
+            else if (current === "completed") toast.success("Your donation is completed.");
+          }
+        });
+        const next = {};
+        data.forEach((item) => {
+          next[item.id] = (item.status || "").toLowerCase();
+        });
+        prevStatusesRef.current = next;
+
         setRequests(data);
       } catch (error) {
         console.log("Error fetching requests:", error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
+
     };
     fetchRequests();
+    const interval = setInterval(fetchRequests, 30000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const seenKey = `newPostToastSeen_${user?.id}`;
+
+    const checkNewPosts = async () => {
+      try {
+        const data = await getFoodDonations();
+        if (cancelled) return;
+
+        const posts = (data || []).filter(
+          (item) => String(item.status || '').toLowerCase() === 'available'
+        );
+        const stored = JSON.parse(localStorage.getItem(seenKey) || 'null');
+        const firstLoad = !stored || typeof stored !== 'object';
+        let seen = firstLoad ? {} : stored;
+
+        posts.forEach((item) => {
+          if (seen[item.id] == null) {
+            seen[item.id] = true;
+            if (!firstLoad) {
+              toast.info(
+                `New post: ${item.foodName || 'Food available'} — if you want, you can apply`,
+                { onClick: () => navigate(`/food/${item.id}`) }
+              );
+            }
+          }
+        });
+
+        localStorage.setItem(seenKey, JSON.stringify(seen));
+      } catch (error) {
+        console.log('Error checking new posts:', error);
+      }
+    };
+
+    checkNewPosts();
+    const interval = setInterval(checkNewPosts, 30000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [user?.id, navigate]);
 
   const handleBrowsing = () => {
     setRequest(false);

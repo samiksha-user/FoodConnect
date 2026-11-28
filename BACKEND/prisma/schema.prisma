@@ -20,6 +20,14 @@ enum UserStatus {
   rejected
 }
 
+enum FoodDonationStatus {
+  available
+  reserved
+  expired
+  completed
+  cancelled
+}
+
 model User {
   id        Int        @id @default(autoincrement())
   name      String
@@ -79,7 +87,7 @@ model FoodDonation {
   description String?
   expiryDate  DateTime?
   location    String?
-  status      String?
+  status      FoodDonationStatus @default(available)
 
   donor    Donor             @relation(fields: [donorId], references: [id], onDelete: Cascade)
   item     FoodItem          @relation(fields: [itemId], references: [id], onDelete: Restrict)
@@ -121,12 +129,14 @@ model Admin {
 }
 
 model Complaint {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   userId      Int
   adminId     Int?
   description String
+  reply       String?
   status      String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  repliedAt   DateTime?
 
   user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)

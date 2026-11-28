@@ -43,8 +43,10 @@ export type ComplaintMinAggregateOutputType = {
   userId: number | null
   adminId: number | null
   description: string | null
+  reply: string | null
   status: string | null
   createdAt: Date | null
+  repliedAt: Date | null
 }
 
 export type ComplaintMaxAggregateOutputType = {
@@ -52,8 +54,10 @@ export type ComplaintMaxAggregateOutputType = {
   userId: number | null
   adminId: number | null
   description: string | null
+  reply: string | null
   status: string | null
   createdAt: Date | null
+  repliedAt: Date | null
 }
 
 export type ComplaintCountAggregateOutputType = {
@@ -61,8 +65,10 @@ export type ComplaintCountAggregateOutputType = {
   userId: number
   adminId: number
   description: number
+  reply: number
   status: number
   createdAt: number
+  repliedAt: number
   _all: number
 }
 
@@ -84,8 +90,10 @@ export type ComplaintMinAggregateInputType = {
   userId?: true
   adminId?: true
   description?: true
+  reply?: true
   status?: true
   createdAt?: true
+  repliedAt?: true
 }
 
 export type ComplaintMaxAggregateInputType = {
@@ -93,8 +101,10 @@ export type ComplaintMaxAggregateInputType = {
   userId?: true
   adminId?: true
   description?: true
+  reply?: true
   status?: true
   createdAt?: true
+  repliedAt?: true
 }
 
 export type ComplaintCountAggregateInputType = {
@@ -102,8 +112,10 @@ export type ComplaintCountAggregateInputType = {
   userId?: true
   adminId?: true
   description?: true
+  reply?: true
   status?: true
   createdAt?: true
+  repliedAt?: true
   _all?: true
 }
 
@@ -198,8 +210,10 @@ export type ComplaintGroupByOutputType = {
   userId: number
   adminId: number | null
   description: string
+  reply: string | null
   status: string | null
   createdAt: Date
+  repliedAt: Date | null
   _count: ComplaintCountAggregateOutputType | null
   _avg: ComplaintAvgAggregateOutputType | null
   _sum: ComplaintSumAggregateOutputType | null
@@ -230,8 +244,10 @@ export type ComplaintWhereInput = {
   userId?: Prisma.IntFilter<"Complaint"> | number
   adminId?: Prisma.IntNullableFilter<"Complaint"> | number | null
   description?: Prisma.StringFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableFilter<"Complaint"> | string | null
   status?: Prisma.StringNullableFilter<"Complaint"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
+  repliedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   admin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
 }
@@ -241,8 +257,10 @@ export type ComplaintOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   adminId?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
+  reply?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   admin?: Prisma.AdminOrderByWithRelationInput
 }
@@ -255,8 +273,10 @@ export type ComplaintWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.IntFilter<"Complaint"> | number
   adminId?: Prisma.IntNullableFilter<"Complaint"> | number | null
   description?: Prisma.StringFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableFilter<"Complaint"> | string | null
   status?: Prisma.StringNullableFilter<"Complaint"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
+  repliedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   admin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
 }, "id">
@@ -266,8 +286,10 @@ export type ComplaintOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   adminId?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrder
+  reply?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ComplaintCountOrderByAggregateInput
   _avg?: Prisma.ComplaintAvgOrderByAggregateInput
   _max?: Prisma.ComplaintMaxOrderByAggregateInput
@@ -283,14 +305,18 @@ export type ComplaintScalarWhereWithAggregatesInput = {
   userId?: Prisma.IntWithAggregatesFilter<"Complaint"> | number
   adminId?: Prisma.IntNullableWithAggregatesFilter<"Complaint"> | number | null
   description?: Prisma.StringWithAggregatesFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableWithAggregatesFilter<"Complaint"> | string | null
   status?: Prisma.StringNullableWithAggregatesFilter<"Complaint"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Complaint"> | Date | string
+  repliedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Complaint"> | Date | string | null
 }
 
 export type ComplaintCreateInput = {
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutComplaintsInput
   admin?: Prisma.AdminCreateNestedOneWithoutComplaintsInput
 }
@@ -300,14 +326,18 @@ export type ComplaintUncheckedCreateInput = {
   userId: number
   adminId?: number | null
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
 }
 
 export type ComplaintUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutComplaintsNestedInput
   admin?: Prisma.AdminUpdateOneWithoutComplaintsNestedInput
 }
@@ -317,8 +347,10 @@ export type ComplaintUncheckedUpdateInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   adminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ComplaintCreateManyInput = {
@@ -326,14 +358,18 @@ export type ComplaintCreateManyInput = {
   userId: number
   adminId?: number | null
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
 }
 
 export type ComplaintUpdateManyMutationInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ComplaintUncheckedUpdateManyInput = {
@@ -341,8 +377,10 @@ export type ComplaintUncheckedUpdateManyInput = {
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   adminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ComplaintListRelationFilter = {
@@ -360,8 +398,10 @@ export type ComplaintCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   adminId?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
 }
 
 export type ComplaintAvgOrderByAggregateInput = {
@@ -375,8 +415,10 @@ export type ComplaintMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   adminId?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
 }
 
 export type ComplaintMinOrderByAggregateInput = {
@@ -384,8 +426,10 @@ export type ComplaintMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   adminId?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
 }
 
 export type ComplaintSumOrderByAggregateInput = {
@@ -480,8 +524,10 @@ export type ComplaintUncheckedUpdateManyWithoutAdminNestedInput = {
 
 export type ComplaintCreateWithoutUserInput = {
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
   admin?: Prisma.AdminCreateNestedOneWithoutComplaintsInput
 }
 
@@ -489,8 +535,10 @@ export type ComplaintUncheckedCreateWithoutUserInput = {
   id?: number
   adminId?: number | null
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
 }
 
 export type ComplaintCreateOrConnectWithoutUserInput = {
@@ -527,14 +575,18 @@ export type ComplaintScalarWhereInput = {
   userId?: Prisma.IntFilter<"Complaint"> | number
   adminId?: Prisma.IntNullableFilter<"Complaint"> | number | null
   description?: Prisma.StringFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableFilter<"Complaint"> | string | null
   status?: Prisma.StringNullableFilter<"Complaint"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
+  repliedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
 }
 
 export type ComplaintCreateWithoutAdminInput = {
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutComplaintsInput
 }
 
@@ -542,8 +594,10 @@ export type ComplaintUncheckedCreateWithoutAdminInput = {
   id?: number
   userId: number
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
 }
 
 export type ComplaintCreateOrConnectWithoutAdminInput = {
@@ -576,14 +630,18 @@ export type ComplaintCreateManyUserInput = {
   id?: number
   adminId?: number | null
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
 }
 
 export type ComplaintUpdateWithoutUserInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   admin?: Prisma.AdminUpdateOneWithoutComplaintsNestedInput
 }
 
@@ -591,30 +649,38 @@ export type ComplaintUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   adminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ComplaintUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   adminId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ComplaintCreateManyAdminInput = {
   id?: number
   userId: number
   description: string
+  reply?: string | null
   status?: string | null
   createdAt?: Date | string
+  repliedAt?: Date | string | null
 }
 
 export type ComplaintUpdateWithoutAdminInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutComplaintsNestedInput
 }
 
@@ -622,16 +688,20 @@ export type ComplaintUncheckedUpdateWithoutAdminInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ComplaintUncheckedUpdateManyWithoutAdminInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.IntFieldUpdateOperationsInput | number
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -641,8 +711,10 @@ export type ComplaintSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   userId?: boolean
   adminId?: boolean
   description?: boolean
+  reply?: boolean
   status?: boolean
   createdAt?: boolean
+  repliedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   admin?: boolean | Prisma.Complaint$adminArgs<ExtArgs>
 }, ExtArgs["result"]["complaint"]>
@@ -652,8 +724,10 @@ export type ComplaintSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   adminId?: boolean
   description?: boolean
+  reply?: boolean
   status?: boolean
   createdAt?: boolean
+  repliedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   admin?: boolean | Prisma.Complaint$adminArgs<ExtArgs>
 }, ExtArgs["result"]["complaint"]>
@@ -663,8 +737,10 @@ export type ComplaintSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   adminId?: boolean
   description?: boolean
+  reply?: boolean
   status?: boolean
   createdAt?: boolean
+  repliedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   admin?: boolean | Prisma.Complaint$adminArgs<ExtArgs>
 }, ExtArgs["result"]["complaint"]>
@@ -674,11 +750,13 @@ export type ComplaintSelectScalar = {
   userId?: boolean
   adminId?: boolean
   description?: boolean
+  reply?: boolean
   status?: boolean
   createdAt?: boolean
+  repliedAt?: boolean
 }
 
-export type ComplaintOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "adminId" | "description" | "status" | "createdAt", ExtArgs["result"]["complaint"]>
+export type ComplaintOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "adminId" | "description" | "reply" | "status" | "createdAt" | "repliedAt", ExtArgs["result"]["complaint"]>
 export type ComplaintInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   admin?: boolean | Prisma.Complaint$adminArgs<ExtArgs>
@@ -703,8 +781,10 @@ export type $ComplaintPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     userId: number
     adminId: number | null
     description: string
+    reply: string | null
     status: string | null
     createdAt: Date
+    repliedAt: Date | null
   }, ExtArgs["result"]["complaint"]>
   composites: {}
 }
@@ -1134,8 +1214,10 @@ export interface ComplaintFieldRefs {
   readonly userId: Prisma.FieldRef<"Complaint", 'Int'>
   readonly adminId: Prisma.FieldRef<"Complaint", 'Int'>
   readonly description: Prisma.FieldRef<"Complaint", 'String'>
+  readonly reply: Prisma.FieldRef<"Complaint", 'String'>
   readonly status: Prisma.FieldRef<"Complaint", 'String'>
   readonly createdAt: Prisma.FieldRef<"Complaint", 'DateTime'>
+  readonly repliedAt: Prisma.FieldRef<"Complaint", 'DateTime'>
 }
     
 

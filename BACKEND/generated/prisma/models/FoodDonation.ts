@@ -52,7 +52,7 @@ export type FoodDonationMinAggregateOutputType = {
   description: string | null
   expiryDate: Date | null
   location: string | null
-  status: string | null
+  status: $Enums.FoodDonationStatus | null
 }
 
 export type FoodDonationMaxAggregateOutputType = {
@@ -67,7 +67,7 @@ export type FoodDonationMaxAggregateOutputType = {
   description: string | null
   expiryDate: Date | null
   location: string | null
-  status: string | null
+  status: $Enums.FoodDonationStatus | null
 }
 
 export type FoodDonationCountAggregateOutputType = {
@@ -245,7 +245,7 @@ export type FoodDonationGroupByOutputType = {
   description: string | null
   expiryDate: Date | null
   location: string | null
-  status: string | null
+  status: $Enums.FoodDonationStatus
   _count: FoodDonationCountAggregateOutputType | null
   _avg: FoodDonationAvgAggregateOutputType | null
   _sum: FoodDonationSumAggregateOutputType | null
@@ -283,7 +283,7 @@ export type FoodDonationWhereInput = {
   description?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"FoodDonation"> | Date | string | null
   location?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
-  status?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
+  status?: Prisma.EnumFoodDonationStatusFilter<"FoodDonation"> | $Enums.FoodDonationStatus
   donor?: Prisma.XOR<Prisma.DonorScalarRelationFilter, Prisma.DonorWhereInput>
   item?: Prisma.XOR<Prisma.FoodItemScalarRelationFilter, Prisma.FoodItemWhereInput>
   requests?: Prisma.DonationRequestListRelationFilter
@@ -301,7 +301,7 @@ export type FoodDonationOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   donor?: Prisma.DonorOrderByWithRelationInput
   item?: Prisma.FoodItemOrderByWithRelationInput
   requests?: Prisma.DonationRequestOrderByRelationAggregateInput
@@ -322,7 +322,7 @@ export type FoodDonationWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"FoodDonation"> | Date | string | null
   location?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
-  status?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
+  status?: Prisma.EnumFoodDonationStatusFilter<"FoodDonation"> | $Enums.FoodDonationStatus
   donor?: Prisma.XOR<Prisma.DonorScalarRelationFilter, Prisma.DonorWhereInput>
   item?: Prisma.XOR<Prisma.FoodItemScalarRelationFilter, Prisma.FoodItemWhereInput>
   requests?: Prisma.DonationRequestListRelationFilter
@@ -340,7 +340,7 @@ export type FoodDonationOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   expiryDate?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
-  status?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.FoodDonationCountOrderByAggregateInput
   _avg?: Prisma.FoodDonationAvgOrderByAggregateInput
   _max?: Prisma.FoodDonationMaxOrderByAggregateInput
@@ -363,7 +363,7 @@ export type FoodDonationScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"FoodDonation"> | string | null
   expiryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"FoodDonation"> | Date | string | null
   location?: Prisma.StringNullableWithAggregatesFilter<"FoodDonation"> | string | null
-  status?: Prisma.StringNullableWithAggregatesFilter<"FoodDonation"> | string | null
+  status?: Prisma.EnumFoodDonationStatusWithAggregatesFilter<"FoodDonation"> | $Enums.FoodDonationStatus
 }
 
 export type FoodDonationCreateInput = {
@@ -375,7 +375,7 @@ export type FoodDonationCreateInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
   item: Prisma.FoodItemCreateNestedOneWithoutDonationsInput
   requests?: Prisma.DonationRequestCreateNestedManyWithoutDonationInput
@@ -393,7 +393,7 @@ export type FoodDonationUncheckedCreateInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
   requests?: Prisma.DonationRequestUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -406,7 +406,7 @@ export type FoodDonationUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
   item?: Prisma.FoodItemUpdateOneRequiredWithoutDonationsNestedInput
   requests?: Prisma.DonationRequestUpdateManyWithoutDonationNestedInput
@@ -424,7 +424,7 @@ export type FoodDonationUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
   requests?: Prisma.DonationRequestUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -440,7 +440,7 @@ export type FoodDonationCreateManyInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
 }
 
 export type FoodDonationUpdateManyMutationInput = {
@@ -452,7 +452,7 @@ export type FoodDonationUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
 }
 
 export type FoodDonationUncheckedUpdateManyInput = {
@@ -467,7 +467,7 @@ export type FoodDonationUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
 }
 
 export type FoodDonationListRelationFilter = {
@@ -636,6 +636,10 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type EnumFoodDonationStatusFieldUpdateOperationsInput = {
+  set?: $Enums.FoodDonationStatus
+}
+
 export type FoodDonationCreateNestedOneWithoutRequestsInput = {
   create?: Prisma.XOR<Prisma.FoodDonationCreateWithoutRequestsInput, Prisma.FoodDonationUncheckedCreateWithoutRequestsInput>
   connectOrCreate?: Prisma.FoodDonationCreateOrConnectWithoutRequestsInput
@@ -659,7 +663,7 @@ export type FoodDonationCreateWithoutDonorInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
   item: Prisma.FoodItemCreateNestedOneWithoutDonationsInput
   requests?: Prisma.DonationRequestCreateNestedManyWithoutDonationInput
 }
@@ -675,7 +679,7 @@ export type FoodDonationUncheckedCreateWithoutDonorInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
   requests?: Prisma.DonationRequestUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -720,7 +724,7 @@ export type FoodDonationScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
   expiryDate?: Prisma.DateTimeNullableFilter<"FoodDonation"> | Date | string | null
   location?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
-  status?: Prisma.StringNullableFilter<"FoodDonation"> | string | null
+  status?: Prisma.EnumFoodDonationStatusFilter<"FoodDonation"> | $Enums.FoodDonationStatus
 }
 
 export type FoodDonationCreateWithoutItemInput = {
@@ -732,7 +736,7 @@ export type FoodDonationCreateWithoutItemInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
   requests?: Prisma.DonationRequestCreateNestedManyWithoutDonationInput
 }
@@ -748,7 +752,7 @@ export type FoodDonationUncheckedCreateWithoutItemInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
   requests?: Prisma.DonationRequestUncheckedCreateNestedManyWithoutDonationInput
 }
 
@@ -787,7 +791,7 @@ export type FoodDonationCreateWithoutRequestsInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
   donor: Prisma.DonorCreateNestedOneWithoutDonationsInput
   item: Prisma.FoodItemCreateNestedOneWithoutDonationsInput
 }
@@ -804,7 +808,7 @@ export type FoodDonationUncheckedCreateWithoutRequestsInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
 }
 
 export type FoodDonationCreateOrConnectWithoutRequestsInput = {
@@ -832,7 +836,7 @@ export type FoodDonationUpdateWithoutRequestsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
   item?: Prisma.FoodItemUpdateOneRequiredWithoutDonationsNestedInput
 }
@@ -849,7 +853,7 @@ export type FoodDonationUncheckedUpdateWithoutRequestsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
 }
 
 export type FoodDonationCreateManyDonorInput = {
@@ -863,7 +867,7 @@ export type FoodDonationCreateManyDonorInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
 }
 
 export type FoodDonationUpdateWithoutDonorInput = {
@@ -875,7 +879,7 @@ export type FoodDonationUpdateWithoutDonorInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
   item?: Prisma.FoodItemUpdateOneRequiredWithoutDonationsNestedInput
   requests?: Prisma.DonationRequestUpdateManyWithoutDonationNestedInput
 }
@@ -891,7 +895,7 @@ export type FoodDonationUncheckedUpdateWithoutDonorInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
   requests?: Prisma.DonationRequestUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -906,7 +910,7 @@ export type FoodDonationUncheckedUpdateManyWithoutDonorInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
 }
 
 export type FoodDonationCreateManyItemInput = {
@@ -920,7 +924,7 @@ export type FoodDonationCreateManyItemInput = {
   description?: string | null
   expiryDate?: Date | string | null
   location?: string | null
-  status?: string | null
+  status?: $Enums.FoodDonationStatus
 }
 
 export type FoodDonationUpdateWithoutItemInput = {
@@ -932,7 +936,7 @@ export type FoodDonationUpdateWithoutItemInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
   donor?: Prisma.DonorUpdateOneRequiredWithoutDonationsNestedInput
   requests?: Prisma.DonationRequestUpdateManyWithoutDonationNestedInput
 }
@@ -948,7 +952,7 @@ export type FoodDonationUncheckedUpdateWithoutItemInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
   requests?: Prisma.DonationRequestUncheckedUpdateManyWithoutDonationNestedInput
 }
 
@@ -963,7 +967,7 @@ export type FoodDonationUncheckedUpdateManyWithoutItemInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumFoodDonationStatusFieldUpdateOperationsInput | $Enums.FoodDonationStatus
 }
 
 
@@ -1100,7 +1104,7 @@ export type $FoodDonationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     description: string | null
     expiryDate: Date | null
     location: string | null
-    status: string | null
+    status: $Enums.FoodDonationStatus
   }, ExtArgs["result"]["foodDonation"]>
   composites: {}
 }
@@ -1538,7 +1542,7 @@ export interface FoodDonationFieldRefs {
   readonly description: Prisma.FieldRef<"FoodDonation", 'String'>
   readonly expiryDate: Prisma.FieldRef<"FoodDonation", 'DateTime'>
   readonly location: Prisma.FieldRef<"FoodDonation", 'String'>
-  readonly status: Prisma.FieldRef<"FoodDonation", 'String'>
+  readonly status: Prisma.FieldRef<"FoodDonation", 'FoodDonationStatus'>
 }
     
 

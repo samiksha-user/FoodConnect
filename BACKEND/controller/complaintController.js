@@ -4,30 +4,19 @@ import prisma from "../DB/db.config.mjs";
 // Body: { description, adminId? }
 export const createComplaint = async (req, res, next) => {
   try {
-    const data = { ...req.body };
-    data.userId = Number(req.user?.id);
-    if (!data.userId || Number.isNaN(data.userId)) {
+    const userId = Number(req.user?.id);
+    if (!userId || Number.isNaN(userId)) {
       return res.status(401).json({ message: "Not authenticated" });
     }
-    if (data.adminId) {
-      data.adminId = Number(data.adminId);
-      const admin = await prisma.admin.findUnique({
-        where: { id: data.adminId },
-      });
-      if (!admin) {
-        return res.status(400).json({
-          message: `Admin not found for adminId=${data.adminId}`,
-        });
-      }
-    } else {
-      delete data.adminId;
-    }
-    if (!data.description || !data.description.toString().trim()) {
+
+    const description = String(req.body.description || "").trim();
+    if (!description) {
       return res.status(400).json({ message: "description is required" });
     }
-    if (!data.status) data.status = "open";
 
-    const complaint = await prisma.complaint.create({ data });
+    const complaint = await prisma.complaint.create({
+      data: { userId, description, status: "open" },
+    });
     res.status(201).json(complaint);
   } catch (error) {
     next(error);
@@ -88,9 +77,28 @@ export const getComplaint = async (req, res, next) => {
 // UPDATE (admin only - status/assign)
 export const updateComplaint = async (req, res, next) => {
   try {
-    const data = { ...req.body };
-    delete data.userId; // never reassign owner
-    if (data.adminId) data.adminId = Number(data.adminId);
+    const data = {};
+
+    if (Object.prototype.hasOwnProperty.call(req.body, "description")) {
+      const description = String(req.body.description || "").trim();
+      if (!description) {
+        return res.status(400).json({ message: "description is required" });
+      }
+      data.description = description;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(req.body, "reply")) {
+      const reply = String(req.body.reply || "").trim();
+      data.reply = reply || null;
+      data.repliedAt = reply ? new Date() : null;
+      data.adminId = Number(req.user?.id) || null;
+      if (reply && !req.body.status) data.status = "replied";
+    }
+
+    if (typeof req.body.status === "string" && req.body.status.trim()) {
+      data.status = req.body.status.trim();
+    }
+
     const complaint = await prisma.complaint.update({
       where: { id: Number(req.params.id) },
       data,

@@ -1,7 +1,7 @@
 import prisma from "../DB/db.config.mjs";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { sendApprovalEmail, sendRejectionEmail } from "../services/mail.service.js";
+import { sendApprovalEmail, sendRejectionEmail,sendAdminNewRegistrationEmail  } from "../services/mail.service.js";
 
 const signToken = (user) =>
   jwt.sign(
@@ -92,6 +92,33 @@ export const createUser = async (req, res, next) => {
       await prisma.user.delete({ where: { id: user.id } }).catch(() => { });
       throw profileError;
     }
+
+        // Notify every admin by email about new donor/receiver registrations.
+    // Mail failures must never block registration.
+    if (role === "donor" || role === "receiver") {
+      try {
+        const admins = await prisma.user.findMany({
+          where: { role: "admin" },
+          select: { name: true, email: true },
+        });
+
+        for (const admin of admins) {
+          if (!admin.email) continue;
+
+          await sendAdminNewRegistrationEmail({
+            to: admin.email,
+            adminName: admin.name,
+            userName: user.name,
+            userEmail: user.email,
+            userRole: user.role,
+            phone: user.phone,
+            registeredAt: user.createdAt,
+          });
+        }
+      } catch (mailError) {
+        console.error("Admin registration email failed:", mailError.message);
+      }
+    }
     const userWithRelations = await prisma.user.findUnique({
       where: { id: user.id },
       include: {
@@ -106,6 +133,7 @@ export const createUser = async (req, res, next) => {
         }
       }
     });
+     
     // No token for pending users — they can only login after admin approval.
     res.status(201).json({
       message:

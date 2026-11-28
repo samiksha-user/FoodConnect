@@ -15,6 +15,8 @@ import Profile from './pages/Profile'
 import ProductDetailPage from './pages/ProductDetailPage'
 import RequestDonation from './components/RequestModal'
 import AdminDashboard from './pages/dashboard/AdminDashboard'
+import Complaint from './pages/Complaint'
+import About from './pages/About'
 
 const HomeRoute=()=>{
   const user=JSON.parse(localStorage.getItem("user")||"null");
@@ -36,7 +38,12 @@ const App = () => {
       <Routes>
         <Route path="/" element={<HomeRoute/>} />
         <Route path="/browseFood" element={<BrowseFood />} />
+        <Route path="/about" element={<About />} />
         <Route path="/donateFood" element={<DonateFood />} />
+        <Route path="/complaint" element={
+          <ProtectedRoute>
+            <Complaint />
+          </ProtectedRoute>} />
         <Route path="/dashboard"
           element={
             <ProtectedRoute>

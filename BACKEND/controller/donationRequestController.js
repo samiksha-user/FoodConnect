@@ -1,4 +1,6 @@
 import prisma from "../DB/db.config.mjs";
+import { sendNewRequestEmail,sendRequestStatusEmail } from "../services/mail.service.js";
+import { expireDueDonations } from "../services/foodStatusService.js";
 
 // CREATE - receiverId comes from logged-in user (never trust client).
 // Body: { donationId, quantity, message?, status? }
@@ -46,12 +48,19 @@ export const createDonationRequest = async (req, res, next) => {
       return res.status(400).json({ message: "donationId is required" });
     }
     data.donationId = Number(data.donationId);
+    await expireDueDonations();
     const donation = await prisma.foodDonation.findUnique({
       where: { id: data.donationId },
     });
     if (!donation) {
       return res.status(400).json({
         message: `FoodDonation not found for donationId=${data.donationId}`,
+      });
+    }
+
+    if (String(donation.status).toLowerCase() === "expired") {
+      return res.status(409).json({
+        message: "This donation has expired and cannot be requested",
       });
     }
 
@@ -65,6 +74,33 @@ export const createDonationRequest = async (req, res, next) => {
     if (!data.status) data.status = "pending";
 
     const request = await prisma.donationRequest.create({ data });
+    try{
+
+      const donationForMail = await prisma.foodDonation.findUnique({
+      where:{id:data.donationId},
+      include:{donor:{include:{user:true}}},
+      });
+
+      const receiverUser = await prisma.user.findUnique({
+        where:{id:receiverId},
+        select:{name:true, email:true},
+      });
+
+      const donorEmail = donationForMail?.donor?.user?.email;
+
+      if(donorEmail){
+        await sendNewRequestEmail({
+          to:donorEmail,
+          donorName:donationForMail.donor.user.name,
+          receiverName:receiverUser?.name|| receiver?.organizationName||"A receiver",
+          foodName:donationForMail.foodName,
+          quantity:request.quantity,
+          message:request.requestDate,
+        })
+      }
+    }catch(mailError){
+      console.error("New request email failed:",mailError.message);
+    }
     res.status(201).json(request);
   } catch (error) {
     next(error);
@@ -158,6 +194,25 @@ export const updateDonationRequest = async (req, res, next) => {
       return res.status(403).json({ message: "Forbidden: not your request" });
     }
 
+    await expireDueDonations();
+
+    const donation = await prisma.foodDonation.findUnique({
+      where: {
+        id: existing.donationId,
+      },
+    });
+
+    if (
+      ["approved", "completed"].includes(
+        String(req.body?.status || "").toLowerCase()
+      ) &&
+      donation?.status === "expired"
+    ) {
+      return res.status(409).json({
+        message: "This donation has expired and cannot be processed",
+      });
+    }
+
     const data = { ...req.body };
     // Never allow changing ownership / parent via update (admin excepted for status only)
     if (req.user?.role !== "admin") {
@@ -173,6 +228,41 @@ export const updateDonationRequest = async (req, res, next) => {
       where: { id: Number(req.params.id) },
       data,
     });
+
+     // Notify the receiver when the status changes
+    const oldStatus = (existing.status || "").toLowerCase();
+    const newStatus = (data.status || "").toLowerCase();
+    const notifyStatuses = ["approved", "rejected", "completed"];
+
+
+    if (newStatus && newStatus !== oldStatus && notifyStatuses.includes(newStatus)) {
+      try {
+        const fullRequest = await prisma.donationRequest.findUnique({
+          where: { id: request.id },
+          include: {
+            donation: { include: { donor: { include: { user: true } } } },
+            receiver: { include: { user: true } },
+          },
+        });
+
+   const receiverEmail = fullRequest?.receiver?.user?.email;
+
+        if (receiverEmail) {
+          await sendRequestStatusEmail({
+            to: receiverEmail,
+            receiverName: fullRequest.receiver.user.name,
+            donorName: fullRequest.donation?.donor?.user?.name,
+            foodName: fullRequest.donation?.foodName,
+            quantity: fullRequest.quantity,
+            status: newStatus,
+          });
+        }
+      } catch (mailError) {
+        console.error("Request status email failed:", mailError.message);
+      }
+    }
+
+
     res.json(request);
   } catch (error) {
     next(error);

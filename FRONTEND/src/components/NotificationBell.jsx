@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FaRegBell } from 'react-icons/fa'
 import { getIncomingDonationRequests, getDonationRequests } from '../api/donationRequestApi'
+import { getFoodDonations } from '../api/ProductApi'
 import { getUsers } from '../api/UserApi'
 import { getComplaints } from '../api/ComplaintApi'
 
 const statusDot = {
+    available: 'bg-emerald-500',
     pending: 'bg-yellow-500',
     approved: 'bg-emerald-500',
     accepted: 'bg-emerald-500',
@@ -76,15 +78,57 @@ const NotificationBell = ({ user, onItemClick }) => {
                             status: r.status || 'pending',
                         }))
                 } else if (role === 'receiver') {
-                    const data = await getDonationRequests()
-                    items = (data || []).map((r) => ({
+                    const [requestData, donationData] = await Promise.all([
+                        getDonationRequests(),
+                        getFoodDonations(),
+                    ])
+
+                    const requestItems = (requestData || []).map((r) => ({
                         id: `req-${r.id}`,
                         type: 'request',
                         title: `Your request was ${r.status || 'pending'}`,
                         message: r.donation?.foodName ? `Food: ${r.donation.foodName}` : '',
                         time: r.requestDate,
                         status: r.status || 'pending',
+                        path: r.donation?.id ? `/food/${r.donation.id}` : '/dashboard',
                     }))
+
+                    const seenKey = `newPostFirstSeen_${userId}`
+                    const storedSeen = JSON.parse(localStorage.getItem(seenKey) || 'null')
+                    const firstLoad = !storedSeen || typeof storedSeen !== 'object'
+                    let seenPosts = firstLoad ? {} : storedSeen
+
+                    const postItems = (donationData || [])
+                        .filter((d) => String(d.status || '').toLowerCase() === 'available')
+                        .filter((d) => {
+                            if (seenPosts[d.id] == null) {
+                                seenPosts[d.id] = firstLoad ? 0 : Date.now()
+                                return !firstLoad
+                            }
+                            return seenPosts[d.id] > 0
+                        })
+                        .map((d) => ({
+                            id: `post-${d.id}`,
+                            type: 'post',
+                            title: `New post: ${d.foodName || 'Food available'}`,
+                            message: 'New food posted. If you want, you can apply.',
+                            time: seenPosts[d.id],
+                            status: 'available',
+                            path: `/food/${d.id}`,
+                        }))
+
+                    const postIds = Object.keys(seenPosts)
+                    if (postIds.length > 200) {
+                        seenPosts = Object.fromEntries(
+                            postIds
+                                .sort((a, b) => seenPosts[b] - seenPosts[a])
+                                .slice(0, 200)
+                                .map((id) => [id, seenPosts[id]])
+                        )
+                    }
+                    localStorage.setItem(seenKey, JSON.stringify(seenPosts))
+
+                    items = [...requestItems, ...postItems]
                 } else if (role === 'admin') {
                     const [usersResult, requestsResult, complaintsResult] =
                         await Promise.allSettled([
@@ -197,7 +241,7 @@ const NotificationBell = ({ user, onItemClick }) => {
             onItemClick(item)
             return
         }
-        navigate('/dashboard')
+        navigate(item?.path || '/dashboard')
     }
 
     return (

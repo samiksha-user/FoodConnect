@@ -1232,8 +1232,10 @@ export const ComplaintScalarFieldEnum = {
   userId: 'userId',
   adminId: 'adminId',
   description: 'description',
+  reply: 'reply',
   status: 'status',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  repliedAt: 'repliedAt'
 } as const
 
 export type ComplaintScalarFieldEnum = (typeof ComplaintScalarFieldEnum)[keyof typeof ComplaintScalarFieldEnum]
@@ -1336,6 +1338,20 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'FoodDonationStatus'
+ */
+export type EnumFoodDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FoodDonationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'FoodDonationStatus[]'
+ */
+export type ListEnumFoodDonationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FoodDonationStatus[]'>
     
 
 

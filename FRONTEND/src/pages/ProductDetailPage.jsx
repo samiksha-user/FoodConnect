@@ -28,6 +28,9 @@ const ProductDetailPage = () => {
     const { id } = useParams();
     console.log(id);
 
+    const donationStatus = String(donations?.status || "").toLowerCase();
+    const canRequestDonation = donationStatus === "available";
+
 
     useEffect(() => {
         const getData = async () => {
@@ -76,7 +79,7 @@ const ProductDetailPage = () => {
                             <p>Want to request this food?</p>
                             <p className='text-gray-600'>Sign in to send a request to the donor.</p>
                         </div>
-                        <button className='bg-primary text-white px-4 py-2 rounded-2xl w-full mt-2 cursor-pointer' onClick={() => navigate('/register')}>Sign In to Request</button>
+                        <button className='bg-primary text-white px-4 py-2 rounded-2xl w-full mt-2 cursor-pointer' onClick={() => navigate('/signIn')}>Sign In to Request</button>
                     </div>
                 )}
 
@@ -172,7 +175,7 @@ const ProductDetailPage = () => {
                         )}
 
 
-                        {user?.role === 'receiver' && (
+                        {user?.role === 'receiver' && canRequestDonation && (
                             <div className='bg-white mt-5 rounded-2xl'>
 
                                 <div className=' flex flex-col py-4 px-4'>
@@ -183,7 +186,13 @@ const ProductDetailPage = () => {
                             </div>
                         )}
 
-                        {showRequestModal && user?.role === 'receiver' && (
+                        {user?.role === 'receiver' && !canRequestDonation && (
+                            <div className='bg-white mt-5 rounded-2xl p-4'>
+                                <p className='text-gray-600'>This donation is no longer available for requests.</p>
+                            </div>
+                        )}
+
+                        {showRequestModal && user?.role === 'receiver' && canRequestDonation && (
                             <RequestModal
                                 donations={donations}
                                 onClose={()=>setshowRequestModal(false)}

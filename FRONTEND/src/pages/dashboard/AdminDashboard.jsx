@@ -29,6 +29,8 @@ const AdminDashboard = () => {
   const [donations, setDonations] = useState([]);
   const [requests, setRequests] = useState([]);
   const [complaints, setComplaints] = useState([]);
+  const [complaintReplies, setComplaintReplies] = useState({});
+  const [replyingComplaintId, setReplyingComplaintId] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -120,6 +122,31 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleReplyComplaint = async (id) => {
+    const reply = String(complaintReplies[id] ?? "").trim();
+    if (!reply) {
+      toast.error("Please write a reply");
+      return;
+    }
+
+    setReplyingComplaintId(id);
+
+    try {
+      const updated = await updateComplaint(id, { reply, status: "replied" });
+      setComplaints((prev) =>
+        prev.map((complaint) =>
+          complaint.id === id ? { ...complaint, ...updated } : complaint
+        )
+      );
+      setComplaintReplies((prev) => ({ ...prev, [id]: reply }));
+      toast.success("Reply sent successfully");
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setReplyingComplaintId(null);
+    }
+  };
+
   // Admin notification bell: jump to the relevant dashboard tab
   const handleNotificationSelect = (item) => {
     if (!item) {
@@ -170,10 +197,14 @@ const AdminDashboard = () => {
       Pending: "bg-yellow-100 text-yellow-700",
       Approved: "bg-blue-100 text-blue-700",
       Available: "bg-green-100 text-green-700",
+      Reserved: "bg-amber-100 text-amber-700",
+      Expired: "bg-red-100 text-red-700",
       Requested: "bg-purple-100 text-purple-700",
       Completed: "bg-green-100 text-green-700",
+      Cancelled: "bg-gray-100 text-gray-500",
       Rejected: "bg-red-100 text-red-700",
       Open: "bg-red-100 text-red-700",
+      Replied: "bg-blue-100 text-blue-700",
       Resolved: "bg-green-100 text-green-700",
       In_progress: "bg-blue-100 text-blue-700",
       "In-progress": "bg-blue-100 text-blue-700",
@@ -234,7 +265,11 @@ const AdminDashboard = () => {
     matchesQuery(user.name, user.email, user.role, user.status)
   );
 
-  const filteredDonations = donations.filter((donation) =>
+  const filteredDonations = donations
+    .filter(
+      (donation) => String(donation.status || "").toLowerCase() !== "cancelled"
+    )
+    .filter((donation) =>
     matchesQuery(
       donation.foodName,
       donation.foodType,
@@ -539,13 +574,14 @@ const AdminDashboard = () => {
           </p>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[650px] text-left">
+            <table className="w-full min-w-[900px] text-left">
               <thead>
                 <tr className="border-b text-sm text-gray-500">
                   <th className="p-3">Submitted By</th>
                   <th className="p-3">Complaint</th>
                   <th className="p-3">Date</th>
                   <th className="p-3">Status</th>
+                  <th className="p-3">Admin Reply</th>
                   <th className="p-3">Actions</th>
                 </tr>
               </thead>
@@ -580,23 +616,61 @@ const AdminDashboard = () => {
                       </td>
 
                       <td className="p-3">
-                        {complaint.status?.toLowerCase() === "resolved" ? (
-                          <span className="text-xs text-gray-400">Resolved</span>
-                        ) : (
-                          <button
-                            onClick={() => handleResolveComplaint(complaint.id)}
-                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                          >
-                            Resolve
-                          </button>
+                        <textarea
+                          rows={2}
+                          maxLength={1000}
+                          value={
+                            complaintReplies[complaint.id] ??
+                            complaint.reply ??
+                            ""
+                          }
+                          onChange={(event) =>
+                            setComplaintReplies((prev) => ({
+                              ...prev,
+                              [complaint.id]: event.target.value,
+                            }))
+                          }
+                          placeholder="Write a reply..."
+                          className="w-56 resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-orange-100"
+                        />
+                        {complaint.repliedAt && (
+                          <p className="mt-1 text-xs text-gray-400">
+                            Replied {formatDate(complaint.repliedAt)}
+                          </p>
                         )}
+                      </td>
+
+                      <td className="p-3">
+                        <div className="flex flex-col gap-2">
+                          <button
+                            onClick={() => handleReplyComplaint(complaint.id)}
+                            disabled={replyingComplaintId === complaint.id}
+                            className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                          >
+                            {replyingComplaintId === complaint.id
+                              ? "Sending..."
+                              : complaint.reply
+                              ? "Update Reply"
+                              : "Reply"}
+                          </button>
+                          {complaint.status?.toLowerCase() === "resolved" ? (
+                            <span className="text-xs text-gray-400">Resolved</span>
+                          ) : (
+                            <button
+                              onClick={() => handleResolveComplaint(complaint.id)}
+                              className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                              Resolve
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan="5"
+                      colSpan="6"
                       className="p-6 text-center text-gray-400"
                     >
                       {query

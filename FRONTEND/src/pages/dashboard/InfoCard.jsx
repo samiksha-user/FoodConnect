@@ -4,6 +4,8 @@ import { FaEye, FaPen, FaTrashAlt } from "react-icons/fa";
 
 const statusStyles = {
     available: 'bg-green-100 text-green-700',
+    reserved: 'bg-amber-100 text-amber-700',
+    expired: 'bg-red-100 text-red-700',
     requested: 'bg-blue-100 text-blue-700',
     pending: 'bg-yellow-100 text-yellow-700',
     approved: 'bg-emerald-100 text-emerald-700',
@@ -11,6 +13,7 @@ const statusStyles = {
     rejected: 'bg-red-100 text-red-700',
     declined: 'bg-red-100 text-red-700',
     completed: 'bg-gray-200 text-gray-700',
+    cancelled: 'bg-gray-100 text-gray-500',
 }
 
 const InfoCard = ({
@@ -38,7 +41,8 @@ const InfoCard = ({
     requestedTime,
     onViewDetails,
     onEdit,
-    onDelete
+    onDelete,
+    deleteLabel = 'Delete'
 }) => {
     const statusKey = (status || '').toString().toLowerCase()
     const badgeClass = statusStyles[statusKey] || 'bg-gray-100 text-gray-600'
@@ -180,7 +184,7 @@ const InfoCard = ({
                             className="flex items-center justify-center gap-2 px-5 py-2 rounded-lg border border-red-200 bg-white text-red-600 text-sm font-medium hover:bg-red-600 hover:text-white active:scale-[0.98] transition"
                         >
                             <FaTrashAlt size={14} />
-                            Delete
+                            {deleteLabel}
                         </button>
                     )}
                 </div>
