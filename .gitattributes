@@ -1,0 +1,5 @@
+# Prisma generates its client into BACKEND/generated at build time.
+# That code is not part of the project source and must never affect
+# GitHub's language statistics.
+BACKEND/generated/** linguist-vendored
+BACKEND/generated/** linguist-detectable=false
