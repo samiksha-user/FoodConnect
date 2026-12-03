@@ -3,3 +3,7 @@
 # GitHub's language statistics.
 BACKEND/generated/** linguist-vendored
 BACKEND/generated/** linguist-detectable=false
+
+# This repository is JavaScript-only. Never count TypeScript files in stats.
+*.ts linguist-detectable=false
+*.tsx linguist-detectable=false
